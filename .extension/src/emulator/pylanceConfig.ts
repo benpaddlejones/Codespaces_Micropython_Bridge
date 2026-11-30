@@ -8,6 +8,7 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import { Logger } from "../utils";
+import { mergeExtraPaths } from "./extraPaths";
 
 /**
  * Configure Pylance to recognize MicroPython mock modules.
@@ -53,35 +54,19 @@ export async function configurePylanceForMock(
     // Drop absolute paths written by previous extension versions — they are
     // versioned install directories that no longer exist and accumulate in
     // workspace settings on every update.
-    const stalePathPattern =
-      /[/\\]\.?pico-bridge-[^/\\]+[/\\]emulator[/\\]mock[/\\](typings|micropython)$/;
-    const keptPaths = currentExtraPaths.filter((p) => {
-      const stale = !pathsToAdd.includes(p) && stalePathPattern.test(p);
-      if (stale) {
-        logger.info(`  Removing stale extraPath: ${p}`);
-      }
-      return !stale;
-    });
-
-    // Build new extraPaths array, avoiding duplicates
-    const newExtraPaths = [...keptPaths];
-    let changed = keptPaths.length !== currentExtraPaths.length;
-
-    for (const p of pathsToAdd) {
-      if (!newExtraPaths.includes(p)) {
-        newExtraPaths.push(p);
-        changed = true;
-        logger.info(`  Adding to extraPaths: ${p}`);
-      } else {
-        logger.info(`  Already in extraPaths: ${p}`);
-      }
+    const merged = mergeExtraPaths(currentExtraPaths, pathsToAdd);
+    for (const p of merged.removed) {
+      logger.info(`  Removing stale extraPath: ${p}`);
+    }
+    for (const p of merged.added) {
+      logger.info(`  Adding to extraPaths: ${p}`);
     }
 
     // Only update if something changed
-    if (changed) {
+    if (merged.changed) {
       await config.update(
         "extraPaths",
-        newExtraPaths,
+        merged.paths,
         vscode.ConfigurationTarget.Workspace,
       );
       logger.info(

@@ -14,7 +14,9 @@ const WORKSPACE_ROOT = process.env.PICO_BRIDGE_WORKSPACE_ROOT
 module.exports = {
   // Server settings
   server: {
-    port: process.env.PORT || 3000,
+    // Always a number: env vars are strings, and arithmetic on the port
+    // (e.g. alternative-port fallback) must not concatenate.
+    port: parseInt(process.env.PORT, 10) || 3000,
     // Bind to loopback by default. VS Code / Codespaces port forwarding
     // connects over localhost, so this is both sufficient and safer than
     // exposing the bridge on every interface. Override with PICO_BRIDGE_HOST

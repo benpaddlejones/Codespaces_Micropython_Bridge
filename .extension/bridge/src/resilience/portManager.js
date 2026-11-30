@@ -37,13 +37,51 @@ function isPortAvailable(port) {
 }
 
 /**
- * Find a process using a specific port
+ * Whether a process command line looks like this bridge's server.
+ * Mirrors the check the VS Code extension performs before killing a PID,
+ * so neither side ever kills an unrelated process that shares the port.
+ *
+ * @param {string} cmdline - Full process command line (`ps -o args=`)
+ * @returns {boolean}
+ */
+function isBridgeCommand(cmdline) {
+  return /(^|[\s/\\])server\.js(\s|$)/.test(String(cmdline || ""));
+}
+
+/**
+ * Read a process's full command line.
+ *
+ * @param {number} pid
+ * @returns {Promise<string>} Command line, or "" if it cannot be read.
+ */
+async function getProcessCommand(pid) {
+  try {
+    const { stdout } = await execAsync(
+      `ps -p ${Number(pid)} -o args= 2>/dev/null || true`
+    );
+    return stdout.trim();
+  } catch (_error) {
+    return "";
+  }
+}
+
+/**
+ * Find the processes LISTENING on a port. Processes that merely hold a
+ * client connection to the port (browsers, the VS Code port forwarder,
+ * health pollers) are deliberately excluded.
+ *
+ * @param {number|string} port
+ * @returns {Promise<number[]>} PIDs of listeners.
  */
 async function findProcessOnPort(port) {
+  const portNum = Number(port);
+  if (!Number.isInteger(portNum) || portNum <= 0 || portNum > 65535) {
+    return [];
+  }
   try {
     // Try lsof first (Linux/Mac)
     const { stdout } = await execAsync(
-      `lsof -i :${port} -t 2>/dev/null || true`
+      `lsof -nP -iTCP:${portNum} -sTCP:LISTEN -t 2>/dev/null || true`
     );
     const pids = stdout.trim().split("\n").filter(Boolean);
     return pids.map((pid) => parseInt(pid, 10)).filter((pid) => !isNaN(pid));
@@ -57,7 +95,12 @@ async function findProcessOnPort(port) {
 }
 
 /**
- * Kill process on a specific port
+ * Kill stale bridge servers listening on a port. Listeners that are not a
+ * bridge `server.js` are left alone.
+ *
+ * @param {number|string} port
+ * @returns {Promise<boolean>} false if an unrelated process holds the port
+ *   (so the caller should fall back to another port), true otherwise.
  */
 async function killProcessOnPort(port) {
   const pids = await findProcessOnPort(port);
@@ -69,11 +112,31 @@ async function killProcessOnPort(port) {
 
   // Don't kill ourselves!
   const ourPid = process.pid;
-  const otherPids = pids.filter((pid) => pid !== ourPid);
+  const candidates = pids.filter((pid) => pid !== ourPid);
 
-  if (otherPids.length === 0) {
+  if (candidates.length === 0) {
     console.log(`[portManager] Only our process is using port ${port}`);
     return true;
+  }
+
+  // Only kill processes that are verifiably a stale bridge server.
+  const otherPids = [];
+  let foreignHolder = false;
+  for (const pid of candidates) {
+    const cmdline = await getProcessCommand(pid);
+    if (isBridgeCommand(cmdline)) {
+      otherPids.push(pid);
+    } else {
+      foreignHolder = true;
+      console.log(
+        `[portManager] Port ${port} held by unrelated process ` +
+          `(PID ${pid}: ${cmdline || "unknown"}) - not killing`
+      );
+    }
+  }
+
+  if (otherPids.length === 0) {
+    return !foreignHolder;
   }
 
   console.log(
@@ -102,7 +165,7 @@ async function killProcessOnPort(port) {
 
   // Check if port is now free
   const stillBlocked = await findProcessOnPort(port);
-  const stillOther = stillBlocked.filter((pid) => pid !== ourPid);
+  const stillOther = stillBlocked.filter((pid) => otherPids.includes(pid));
 
   if (stillOther.length > 0) {
     console.log(`[portManager] Processes still on port, sending SIGKILL...`);
@@ -116,7 +179,7 @@ async function killProcessOnPort(port) {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
 
-  return true;
+  return !foreignHolder;
 }
 
 /**
@@ -159,6 +222,9 @@ async function waitForPort(port, options = {}) {
  * Get an available port, starting from the preferred port
  */
 async function getAvailablePort(preferredPort = DEFAULT_PORT, maxOffset = 10) {
+  // Coerce: a port from the environment is a string, and "3000" + 1 is
+  // "30001", not 3001.
+  preferredPort = Number(preferredPort);
   for (let offset = 0; offset <= maxOffset; offset++) {
     const port = preferredPort + offset;
     const available = await isPortAvailable(port);
@@ -203,6 +269,7 @@ async function ensurePortAvailable(port, options = {}) {
 
 module.exports = {
   isPortAvailable,
+  isBridgeCommand,
   findProcessOnPort,
   killProcessOnPort,
   waitForPort,

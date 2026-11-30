@@ -4,6 +4,7 @@
 .vscode-test/**
 src/**
 out/test/**
+out/unit/**
 *.ts
 !*.d.ts
 .gitignore
