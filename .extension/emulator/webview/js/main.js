@@ -31,6 +31,25 @@ const clearI2cBtn = document.getElementById("clearI2cBtn");
 // Track I2C response override
 let i2cResponseOverride = null;
 
+// Digital Inputs panel: Hold / Latch buttons for the script's input pins.
+const inputsPanelEl = document.getElementById("inputsPanel");
+const inputsPanel =
+  typeof PicoInputs !== "undefined"
+    ? PicoInputs.createInputsPanel({
+        document,
+        list: document.getElementById("inputsList"),
+        empty: document.getElementById("inputsEmpty"),
+        send: (pin, value) => vscode.postMessage({ type: "pin_input", pin, value }),
+        onCount: (count) => {
+          // Reveal the panel the first time the script creates an input pin.
+          if (count > 0 && inputsPanelEl?.classList.contains("collapsed")) {
+            inputsPanelEl.classList.remove("collapsed");
+            updateToggleButton(inputsPanelEl);
+          }
+        },
+      })
+    : null;
+
 // ADC panel elements
 const adcPinSelectEl = document.getElementById("adcPinSelect");
 const adcValueInputEl = document.getElementById("adcValueInput");
@@ -597,6 +616,15 @@ window.addEventListener("message", (event) => {
       break;
 
     case "pin_update":
+      // Keep the Digital Inputs panel in step with the pin: show the new
+      // level, and drop the row if the script now drives the pin itself.
+      if (inputsPanel) {
+        if (message.mode === "IN") {
+          inputsPanel.setLevel(message.pin, message.value);
+        } else {
+          inputsPanel.removePin(message.pin);
+        }
+      }
       // For digital input reads, just flash temporarily (don't persist like output)
       if (message.mode === "IN") {
         const pinEl = getPinElement(message.pin);
@@ -623,6 +651,7 @@ window.addEventListener("message", (event) => {
     case "pwm_freq":
     case "pwm_duty":
     case "pwm_deinit":
+      inputsPanel?.removePin(message.pin);
       updatePinVisual(message.pin, (message.duty || 0) > 0, "pwm");
       logEvent(
         `PWM ${message.pin} ${message.type} freq=${message.freq || ""} duty=${message.duty || 0}`,
@@ -630,6 +659,13 @@ window.addEventListener("message", (event) => {
       break;
 
     case "pin_register":
+      if (inputsPanel) {
+        if (message.mode === "IN") {
+          inputsPanel.addPin(message.pin, message.pull, message.value);
+        } else {
+          inputsPanel.removePin(message.pin);
+        }
+      }
       logEvent(`Registered pin ${message.pin} as ${message.mode || "OUTPUT"}`);
       break;
 
@@ -773,6 +809,7 @@ window.addEventListener("message", (event) => {
     case "reset":
       isRunning = false;
       isPaused = false;
+      inputsPanel?.clear();
       resetAll();
       updatePlayStopButton();
       break;
@@ -781,6 +818,7 @@ window.addEventListener("message", (event) => {
       isRunning = false;
       isPaused = false;
       // Clear all pin mode indicators on exit
+      inputsPanel?.clear();
       clearPinModes();
       collapsePanels();
       updatePlayStopButton();
@@ -979,6 +1017,7 @@ function collapsePanels() {
 // Initialize panel toggles
 setupPanelToggle(i2cPanel);
 setupPanelToggle(adcPanel);
+setupPanelToggle(inputsPanelEl);
 
 // I2C hex validation and parsing
 function parseHexBytes(hexStr) {

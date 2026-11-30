@@ -2,6 +2,13 @@ import { ChildProcessWithoutNullStreams, spawn } from "child_process";
 import * as path from "path";
 import * as vscode from "vscode";
 import { Logger, resolvePythonExecutableOrWarn, resolveUri } from "../utils";
+import {
+  encodeCommandLine,
+  initialCommandsJson,
+  PanelCommand,
+  parsePanelCommand,
+  rememberOverride,
+} from "./panelCommands";
 import { EmulatorWebview } from "./webviewProvider";
 
 // Re-export Pylance configuration functions
@@ -46,6 +53,8 @@ export class EmulatorManager {
   private process: ChildProcessWithoutNullStreams | undefined;
   private stdoutBuffer = "";
   private lastScriptPath: string | undefined;
+  /** ADC / I2C overrides set in the panel; they outlive any single run. */
+  private readonly overrides = new Map<string, PanelCommand>();
 
   /**
    * Create a new EmulatorManager instance.
@@ -224,6 +233,14 @@ export class EmulatorManager {
       env: {
         ...process.env,
         MICROPYTHON_MOCK: "1",
+        // Keep the run alive while a machine.Timer is active, as a board
+        // does after a script ends. The panel's Stop button ends the run.
+        EMULATOR_WAIT_FOR_TIMERS: "1",
+        // Let the panel's buttons send pin inputs on stdin.
+        EMULATOR_STDIN_COMMANDS: "1",
+        // The panel's ADC / I2C overrides persist across runs; hand them to
+        // the new process so the script's very first read already sees them.
+        EMULATOR_INITIAL_COMMANDS: initialCommandsJson(this.overrides),
       },
     });
 
@@ -343,6 +360,13 @@ export class EmulatorManager {
           });
         }
         break;
+      case "pin_input":
+      case "adc_set_value":
+      case "adc_clear_override":
+      case "i2c_read_response":
+      case "i2c_clear_response":
+        this.forwardPanelCommand(message);
+        break;
       case "stop":
         this.logger.info("Panel requested stop");
         this.stopProcess();
@@ -368,29 +392,43 @@ export class EmulatorManager {
         this.logger.info(`Board changed to: ${message.board}`);
         // Board changes update the webview's visual representation
         break;
-      case "i2c_read_response":
-        this.logger.debug(
-          `I2C read response set: ${message.data?.length} bytes`,
-        );
-        // Future: Implement stdin communication for bidirectional I2C simulation
-        break;
-      case "i2c_clear_response":
-        this.logger.debug("I2C read response cleared - using auto-response");
-        // Future: Implement stdin communication for bidirectional I2C simulation
-        break;
-      case "adc_set_value":
-        this.logger.debug(
-          `ADC value set: pin=${message.pin}, value=${message.value}`,
-        );
-        // Future: Implement stdin communication for ADC value injection
-        break;
-      case "adc_clear_override":
-        this.logger.debug(`ADC override cleared: pin=${message.pin}`);
-        // Future: Implement stdin communication for ADC value injection
-        break;
       default:
         this.logger.debug(`Unhandled panel message type: ${message.type}`);
         break;
+    }
+  }
+
+  /**
+   * Validate a panel command, remember it if it is an override, and send it.
+   *
+   * @param message - The raw message from the webview
+   */
+  private forwardPanelCommand(message: PanelMessage): void {
+    const command = parsePanelCommand(message);
+    if (command === undefined) {
+      this.logger.warn(`Ignoring invalid ${message.type} message from the panel`);
+      return;
+    }
+    rememberOverride(this.overrides, command);
+    this.sendToProcess(encodeCommandLine(command));
+  }
+
+  /**
+   * Write one command line to the running emulator's stdin.
+   *
+   * Does nothing when no script is running (the panel keeps its own state and
+   * the next run starts from the pins' pull levels).
+   *
+   * @param line - A complete command line, including the trailing newline
+   */
+  private sendToProcess(line: string): void {
+    const stdin = this.process?.stdin;
+    if (stdin && stdin.writable) {
+      stdin.write(line, (error) => {
+        if (error) {
+          this.logger.debug(`Could not send command to emulator: ${error.message}`);
+        }
+      });
     }
   }
 

@@ -256,6 +256,7 @@ export class EmulatorWebview implements vscode.Disposable {
     const htmlPath = path.join(webviewRoot, "index.html");
     const stylePath = path.join(webviewRoot, "style.css");
     const scriptPath = path.join(webviewRoot, "js", "main.js");
+    const inputsPath = path.join(webviewRoot, "js", "inputs.js");
 
     if (!this.htmlTemplateCache) {
       this.htmlTemplateCache = fs.readFileSync(htmlPath, "utf8");
@@ -269,9 +270,14 @@ export class EmulatorWebview implements vscode.Disposable {
       .asWebviewUri(vscode.Uri.file(scriptPath))
       .toString();
 
+    const inputsUri = webview
+      .asWebviewUri(vscode.Uri.file(inputsPath))
+      .toString();
+
     const cspSource = webview.cspSource;
     return this.htmlTemplateCache
       .replace("style.css", styleUri)
+      .replace("js/inputs.js", inputsUri)
       .replace("js/main.js", scriptUri)
       .replace(
         /default-src 'none'; style-src https:\/\/cdn\.jsdelivr\.net 'unsafe-inline'; script-src 'nonce-\{\{nonce\}\}'; img-src \{\{cspSource\}\} data:;/g,

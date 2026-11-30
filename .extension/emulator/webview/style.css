@@ -407,7 +407,8 @@ main {
 
 /* ===== Collapsible Panel States ===== */
 .panel.collapsed .i2c-content,
-.panel.collapsed .adc-content {
+.panel.collapsed .adc-content,
+.panel.collapsed .inputs-content {
   display: none;
 }
 
@@ -598,6 +599,89 @@ main {
 
 .legend-label {
   color: var(--text-primary);
+}
+
+/* ===== Digital Inputs Panel ===== */
+.inputs-panel .panel-header span::before {
+  content: "🔘";
+}
+
+.inputs-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.inputs-empty {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.inputs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-row {
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.input-name {
+  color: var(--text-primary);
+  font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 48px;
+}
+
+.input-badge {
+  color: var(--text-muted);
+  flex: 1;
+  font-size: 11px;
+}
+
+.input-level {
+  border-radius: var(--radius-sm);
+  font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 22px;
+  padding: 2px 6px;
+  text-align: center;
+}
+
+.input-level.high {
+  background: var(--accent-green);
+  color: #06241a;
+}
+
+.input-level.low {
+  background: var(--border-light);
+  color: var(--text-primary);
+}
+
+.input-btn {
+  touch-action: none;
+  user-select: none;
+}
+
+.input-btn.active {
+  background: var(--accent-orange);
+}
+
+.input-btn:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
 }
 
 /* ===== ADC Monitor Panel ===== */

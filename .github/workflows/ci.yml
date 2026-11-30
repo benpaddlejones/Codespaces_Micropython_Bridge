@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  emulator:
+    name: Emulator and launcher tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pytest
+        run: python -m pip install pytest
+      - name: Launcher + mock suite
+        run: python3 .extension/emulator/mock/runner.py test/test.py
+      - name: API completeness vs MicroPython docs
+        run: python3 .extension/emulator/mock/runner.py test/test_api_completeness.py
+      - name: Panel ADC and I2C override tests
+        run: python3 .extension/emulator/mock/runner.py test/test_panel_overrides.py
+      - name: Panel pin input tests
+        run: python3 .extension/emulator/mock/runner.py test/test_pin_inputs.py
+      - name: Timer and pin interrupt tests
+        run: python3 .extension/emulator/mock/runner.py test/test_interrupts.py
+      - name: MicroPython 1.24-1.29 behaviour tests
+        run: python3 .extension/emulator/mock/runner.py test/test_micropython_api.py
+      - name: Mock API validation
+        run: python3 .extension/emulator/mock/runner.py py_scripts/mock_validation_test.py
+      - name: Launcher pytest suite
+        run: python -m pytest test/test_launcher.py -q
+
+  extension:
+    name: Extension lint, build and unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .extension/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run package
+      - run: npm run test:bridge
+      - run: npm run test:unit

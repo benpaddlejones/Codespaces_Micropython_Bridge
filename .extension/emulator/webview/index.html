@@ -184,6 +184,22 @@
               </div>
             </section>
 
+            <!-- Digital Inputs Panel -->
+            <section class="panel inputs-panel collapsed" id="inputsPanel">
+              <div class="panel-header">
+                <span>Digital Inputs</span>
+                <button class="link-button panel-toggle">Expand</button>
+              </div>
+              <div class="inputs-content">
+                <p id="inputsEmpty" class="inputs-empty">
+                  Pins your script sets up as inputs, such as
+                  <code>Pin(14, Pin.IN, Pin.PULL_UP)</code>, appear here. Hold
+                  a button to press it, or Latch to keep it pressed.
+                </p>
+                <div id="inputsList" class="inputs-list"></div>
+              </div>
+            </section>
+
             <!-- Pin Color Legend -->
             <section class="panel legend-panel">
               <div class="panel-header">
@@ -241,6 +257,7 @@
       </div>
     </main>
 
+    <script nonce="{{nonce}}" src="js/inputs.js"></script>
     <script nonce="{{nonce}}" src="js/main.js"></script>
   </body>
 </html>
