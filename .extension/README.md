@@ -238,6 +238,8 @@ Click **"Show Board"** in the Pico Bridge panel to open the hardware visualizer:
 - Monitor **PWM duty cycles**
 - View **ADC readings**
 - Track **I2C/SPI** transactions
+- **Override ADC and I2C values**: set an ADC reading (instead of random noise) or the bytes every I2C read returns, and clear them again. They stay in effect across runs.
+- **Press buttons**: the **Digital Inputs** section lists every pin your script sets up as an input. **Hold** presses the button while you hold it down (Space/Enter also work); **Latch** keeps it pressed. Your `pin.value()` checks and `Pin.irq()` handlers react as they would on a board. A `Pin.PULL_UP` input reads 1 until pressed.
 
 ### Example: Blink Test
 
@@ -641,7 +643,7 @@ Make sure the emulator is properly initialized. The extension automatically sets
 
 ## 📝 License
 
-MIT License - see LICENSE file for details.
+GPL-3.0 License - see LICENSE file for details.
 
 ## 🤝 Contributing
 

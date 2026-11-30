@@ -4,6 +4,40 @@ All notable changes to the Pi Pico to Codespaces Bridge extension.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning: [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- **Fixed**: The emulator printed every hardware event twice (`runner.py` registered a stdout reporter on top of `state._emit`'s own print), doubling webview traffic.
+- **Fixed**: Stale `python.analysis.extraPaths` entries from old extension versions are now actually removed — the cleanup pattern never matched VS Code's `<publisher>.pico-bridge-<version>` install folders.
+- **Fixed**: The bridge server no longer kills unrelated processes on its port. It only targets processes *listening* on the port whose command line is the bridge's `server.js`, and falls back to another port when something else holds it.
+- **Fixed**: The alternative-port fallback no longer builds ports like `30001` by string concatenation — `PORT` from the environment is parsed as a number.
+- **Fixed**: The emulator runner now reports the `MOCK_BOARD` set by generated `launch.json` files as its board.
+- **Changed**: The emulator now targets **MicroPython 1.29.0** (was 1.23.0); `micropython.MICROPYTHON_VERSION` is `(1, 29, 0)`.
+- **Added**: `Timer(-1, period=..., callback=...)` constructor keyword arguments and `Timer.init(hard=)`. Passing settings to the `Timer` constructor previously raised `TypeError`.
+- **Added**: `UART.irq()` with `IRQ_RX`, `IRQ_RXIDLE`, `IRQ_TXIDLE`, `IRQ_BREAK` (1.24), `network.ipconfig()` and `network.PPP` (1.24), `WLAN.IF_STA`/`IF_AP` (1.25), optional bus id for `I2C()`/`SPI()` (1.25), `vfs.mount()` listing (1.25), `sys.implementation._build` (1.25).
+- **Added**: `machine.I2CTarget`, `machine.Counter` and `machine.Encoder` (1.26), `machine.mem_backup()`, `I2C.deinit()` and `rp2.DMATimer` (1.29).
+- **Fixed**: `machine.WDT` now has the documented signature `WDT(id=0, timeout=5000)`. Code that passed the timeout positionally (`WDT(5000)`) was setting the timeout in the emulator but the *id* on a real board.
+- **Fixed**: `sys.implementation` is typed as an object (not a tuple) in the Pylance stubs, so `sys.implementation._build` is no longer flagged.
+- **Fixed**: The emulator panel's **ADC override** and **I2C read response** controls now work. They posted messages the extension ignored, so setting an override did nothing. Overrides reach the running script immediately, persist across runs (the extension passes them to each new run, so even the script's first read sees them), and **Clear** restores the default behaviour. An I2C override applies to every read (`readfrom`, `readfrom_into`, `readfrom_mem`) and wins over per-device responses.
+- **Fixed**: An ADC override on a GPIO now also applies when the script names the pin by rp2 channel number: `ADC(0)` is GP26, `ADC(3)` is GP29.
+- **Added**: `test/test_panel_overrides.py` (11 tests, including end-to-end runs for both delivery routes); the extension-side command validation has 6 unit tests.
+- **Added**: A **Digital Inputs** panel in the emulator. Every pin the script sets up as an input (`Pin(14, Pin.IN, Pin.PULL_UP)`) gets a row with a **Hold** button (press while held; keyboard Space/Enter works too) and a **Latch** button (keep it pressed). Presses reach the running script, so `pin.value()` and `Pin.irq()` handlers react exactly as they would to a real button. The pull resistor decides which level means "pressed".
+- **Fixed**: An input with a pull-up now reads `1` when nothing presses it (it read `0`, so a button looked permanently pressed). The level the panel holds a pin at is remembered if the script creates the pin later.
+- **Added**: `pin_register` events carry the pull resistor, and `Pin.init()`/`mode()`/`pull()` re-announce the pin, so the panel always shows the current configuration.
+- **Added**: A command channel from the panel to the emulator (`__EMU_IN__` JSON lines on stdin, enabled by `EMULATOR_STDIN_COMMANDS=1`, which only the extension sets). Plain runs never read stdin.
+- **Fixed**: `machine.Timer` callbacks never ran: the timer only recorded its settings. Periodic and one-shot timers now fire on a background thread (`freq` beats `period`, `deinit()`/re-`init()` stop the old schedule, a slow callback skips ticks instead of queueing them, an exception prints MicroPython's message and the timer keeps going).
+- **Fixed**: `Pin.irq()` handlers never ran. They now fire when the pin changes (rising, falling, both, or level), whoever changes it: the script, a Timer callback, or the state module. `flags()` reports the trigger, a handler is not re-entered by its own pin, and an exception disables the handler as on hardware.
+- **Added**: `machine.disable_irq()` / `enable_irq()` really hold back timer and pin handlers (one latched interrupt per source) until interrupts are re-enabled; timer callbacks and pin handlers never overlap.
+- **Added**: The VS Code emulator panel keeps a run alive while a `Timer` is active after the script ends (as a board does); Stop ends it. Plain `runner.py` runs still exit immediately; opt in with `--wait-for-timers` or `EMULATOR_WAIT_FOR_TIMERS=1`. It is ignored with `--max-ticks`, so CI cannot hang.
+- **Fixed**: Emulator events are written under a lock in one write, so events from timer threads can no longer interleave mid-line.
+- **Added**: `test/test_interrupts.py` (29 tests, including a concurrent-output integrity test) and `test/test_pin_inputs.py` (11 tests, including end-to-end runs that drive a real emulator process over stdin). The panel logic has 13 more unit tests (`npm run test:unit`), run against a fake DOM.
+- **Added**: The remaining documented 1.29 APIs: `machine.DAC`/`I2S`/`SDCard`/`USBDevice`, `network.AbstractNIC`/`LAN`/`WIZNET5K`/CSI, a real PIO assembler (`rp2.asm_pio`, `asm_pio_encode`), `rp2.PIO`/`StateMachine.init`/`DMA`, and the `btree`, `cryptolib` (AES), `espnow`, `aioespnow`, `esp32` and `bluetooth` modules.
+- **Fixed**: `zlib.decompress` mishandled negative `wbits` (raw deflate); `Pin.irq()` now returns the callback object the docs describe (two older tests asserted `None` and were corrected); `StateMachine(id, program, ...)` follows the documented signature.
+- **Fixed**: `gzip`, `urllib`, `email` and `tarfile` failed to import under the emulator because the `io`, `zlib`, `re`, `json` ... mocks were strict subsets of the CPython modules; they are now supersets.
+- **Added**: `test/test_micropython_api.py` (behaviour tests for the 1.24-1.29 additions).
+- **Added**: API completeness test: `test/test_api_completeness.py` checks the emulator against a manifest generated from the official MicroPython 1.29 docs and fails on any documented API that is neither implemented nor explained in `test/api_allowlist.json`. It found 88 not-yet-implemented APIs, all now implemented or explained.
+- **Added**: GitHub Actions workflow running the emulator, bridge and extension test suites on every push.
+- **Added**: Unit tests for the fixes above (`npm run test:unit`, `bridge/test/portManager.test.mjs`, and runner process tests in `test/test.py`).
+
 ## [2.3.46] - 2026-08-16
 
 - **Fixed**: I2C scan spammed `KeyboardInterrupt: Stop pin button pressed` tracebacks when a scanned pin (e.g. the stop-button pin) had a leftover IRQ from the launcher — the scan now clears any IRQ on a pin before driving it.

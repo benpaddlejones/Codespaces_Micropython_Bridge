@@ -65,12 +65,16 @@ class I2C:
     """I2C bus communication."""
     def __init__(
         self,
-        id: int,
+        id: int = ...,
         *,
         scl: Optional[Pin] = ...,
         sda: Optional[Pin] = ...,
         freq: int = ...,
+        timeout: int = ...,
     ) -> None: ...
+    def init(self, scl: Optional[Pin] = ..., sda: Optional[Pin] = ..., *, freq: int = ...) -> None: ...
+    def deinit(self) -> None: ...
+    def readfrom_into(self, addr: int, buf: bytearray, stop: bool = ..., /) -> None: ...
     def scan(self) -> list[int]: ...
     def register_device(self, addr: int) -> None: ...
     def writeto(self, addr: int, buf: bytes, stop: bool = ...) -> int: ...
@@ -96,7 +100,7 @@ class SPI:
 
     def __init__(
         self,
-        id: int,
+        id: int = ...,
         baudrate: int = ...,
         *,
         polarity: int = ...,
@@ -142,7 +146,7 @@ class Timer:
     ONE_SHOT: int
     PERIODIC: int
 
-    def __init__(self, id: int = ...) -> None: ...
+    def __init__(self, id: int = ..., /, **kwargs: object) -> None: ...
     def init(
         self,
         *,
@@ -150,12 +154,23 @@ class Timer:
         freq: int = ...,
         period: int = ...,
         callback: Optional[Callable[["Timer"], None]] = ...,
+        hard: bool = ...,
     ) -> None: ...
     def deinit(self) -> None: ...
     def value(self) -> int: ...
 
+class _IRQ:
+    """Object returned by ``irq()``; ``flags()`` reports what fired."""
+    def flags(self) -> int: ...
+
 class UART:
     """Serial UART communication."""
+    RTS: int
+    CTS: int
+    IRQ_RXIDLE: int
+    IRQ_RX: int
+    IRQ_TXIDLE: int
+    IRQ_BREAK: int
     def __init__(
         self,
         id: int,
@@ -175,6 +190,12 @@ class UART:
         stop: int = ...,
     ) -> None: ...
     def deinit(self) -> None: ...
+    def irq(
+        self,
+        handler: Optional[Callable[["UART"], None]] = ...,
+        trigger: int = ...,
+        hard: bool = ...,
+    ) -> _IRQ: ...
     def any(self) -> int: ...
     def read(self, nbytes: Optional[int] = ...) -> Optional[bytes]: ...
     def readinto(self, buf: bytearray, nbytes: Optional[int] = ...) -> Optional[int]: ...
@@ -188,7 +209,7 @@ class UART:
 
 class WDT:
     """Watchdog timer."""
-    def __init__(self, timeout: int = ...) -> None: ...
+    def __init__(self, id: object = ..., timeout: int = ...) -> None: ...
     def feed(self) -> None: ...
 
 class RTC:
@@ -260,3 +281,164 @@ mem8: _MemoryAccess
 mem16: _MemoryAccess
 mem32: _MemoryAccess
 
+
+
+class I2CTarget:
+    """I2C target (peripheral) device (v1.26+, rp2 and esp32)."""
+    IRQ_ADDR_MATCH_READ: int
+    IRQ_ADDR_MATCH_WRITE: int
+    IRQ_READ_REQ: int
+    IRQ_WRITE_REQ: int
+    IRQ_END_READ: int
+    IRQ_END_WRITE: int
+    memaddr: int
+
+    def __init__(
+        self,
+        id: int = ...,
+        addr: Optional[int] = ...,
+        *,
+        addrsize: int = ...,
+        mem: Optional[bytearray] = ...,
+        mem_addrsize: int = ...,
+        scl: Optional[Pin] = ...,
+        sda: Optional[Pin] = ...,
+    ) -> None: ...
+    def deinit(self) -> None: ...
+    def readinto(self, buf: bytearray) -> int: ...
+    def write(self, buf: bytes) -> int: ...
+    def irq(
+        self,
+        handler: Optional[Callable[["I2CTarget"], None]] = ...,
+        trigger: int = ...,
+        hard: bool = ...,
+    ) -> _IRQ: ...
+
+class Counter:
+    """Pulse counter (v1.26+, esp32 and mimxrt)."""
+    RISING: int
+    FALLING: int
+    UP: int
+    DOWN: int
+    IRQ_RESET: int
+    IRQ_INDEX: int
+    IRQ_MATCH: int
+    IRQ_ROLL_OVER: int
+    IRQ_ROLL_UNDER: int
+
+    def __init__(self, id: int = ..., *args: object, **kwargs: object) -> None: ...
+    def init(
+        self,
+        src: Optional[Pin] = ...,
+        *,
+        edge: int = ...,
+        direction: int = ...,
+        filter_ns: int = ...,
+        max: Optional[int] = ...,
+        min: int = ...,
+        index: Optional[Pin] = ...,
+        reset: Optional[Pin] = ...,
+        match: Optional[int] = ...,
+        match_pin: Optional[Pin] = ...,
+    ) -> None: ...
+    def deinit(self) -> None: ...
+    def value(self, value: Optional[int] = ...) -> int: ...
+    def irq(
+        self,
+        handler: Optional[Callable[["Counter"], None]] = ...,
+        trigger: int = ...,
+        hard: bool = ...,
+    ) -> _IRQ: ...
+
+class Encoder:
+    """Quadrature encoder (v1.26+, esp32 and mimxrt)."""
+    IRQ_RESET: int
+    IRQ_INDEX: int
+    IRQ_MATCH: int
+    IRQ_ROLL_OVER: int
+    IRQ_ROLL_UNDER: int
+
+    def __init__(self, id: int = ..., *args: object, **kwargs: object) -> None: ...
+    def init(
+        self,
+        phase_a: Optional[Pin] = ...,
+        phase_b: Optional[Pin] = ...,
+        *,
+        filter_ns: int = ...,
+        phases: int = ...,
+        max: Optional[int] = ...,
+        min: int = ...,
+        index: Optional[Pin] = ...,
+        reset: Optional[Pin] = ...,
+        match: Optional[int] = ...,
+        match_pin: Optional[Pin] = ...,
+    ) -> None: ...
+    def deinit(self) -> None: ...
+    def value(self, value: Optional[int] = ...) -> int: ...
+    def irq(
+        self,
+        handler: Optional[Callable[["Encoder"], None]] = ...,
+        trigger: int = ...,
+        hard: bool = ...,
+    ) -> _IRQ: ...
+
+def mem_backup(region: int = ...) -> Union[memoryview, tuple[memoryview, ...]]:
+    """Return persistent backup memory (v1.29); region -1 lists all regions."""
+    ...
+
+
+class DAC:
+    """Digital-to-analog converter (esp32 pins 25/26, samd, renesas-ra)."""
+    def __init__(self, id) -> None: ...
+    def write(self, value: int) -> None: ...
+
+
+class I2S:
+    """I2S audio bus. Writes are recorded; reads return silence."""
+    RX: int
+    TX: int
+    MONO: int
+    STEREO: int
+    def __init__(self, id: int, *, sck: Optional[Pin] = ..., ws: Optional[Pin] = ..., sd: Optional[Pin] = ..., mck: Optional[Pin] = ..., mode: int = ..., bits: int = ..., format: int = ..., rate: int = ..., ibuf: int = ...) -> None: ...
+    def init(self, sck: Optional[Pin] = ..., ws: Optional[Pin] = ..., sd: Optional[Pin] = ..., mck: Optional[Pin] = ..., mode: int = ..., bits: int = ..., format: int = ..., rate: int = ..., ibuf: int = ...) -> None: ...
+    def deinit(self) -> None: ...
+    def readinto(self, buf) -> int: ...
+    def write(self, buf) -> int: ...
+    def irq(self, handler: Optional[Callable] = ...) -> None: ...
+    @staticmethod
+    def shift(*, buf, bits: int, shift: int) -> None: ...
+
+
+class SDCard:
+    """SD card block device backed by RAM (esp32, stm32, mimxrt)."""
+    BLOCK_SIZE: int
+    def __init__(self, slot: int = ..., width: int = ..., cd=..., wp=..., sck=..., miso=..., mosi=..., cs=..., freq: int = ...) -> None: ...
+    def readblocks(self, block_num: int, buf, offset: int = ...) -> int: ...
+    def writeblocks(self, block_num: int, buf, offset: int = ...) -> int: ...
+    def ioctl(self, op: int, arg: int) -> Optional[int]: ...
+
+
+class USBDevice:
+    """Runtime-configurable USB device (singleton). Records configuration only."""
+    BUILTIN_NONE: int
+    BUILTIN_DEFAULT: int
+    BUILTIN_CDC: int
+    BUILTIN_MSC: int
+    BUILTIN_CDC_MSC: int
+    XFER_SUCCESS: int
+    XFER_FAILED: int
+    XFER_STALLED: int
+    def config(self, desc_dev, desc_cfg, desc_strs=..., open_itf_cb=..., reset_cb=..., control_xfer_cb=..., xfer_cb=...) -> None: ...
+    def active(self, value: Optional[bool] = ...) -> bool: ...
+    def remote_wakeup(self) -> bool: ...
+    def stall(self, ep: int, stall: Optional[bool] = ...) -> bool: ...
+    def submit_xfer(self, ep: int, buffer) -> bool: ...
+
+
+IDLE: int
+SLEEP: int
+DEEPSLEEP: int
+
+def wake_pins() -> tuple:
+    """Pins that woke the device from deep sleep (esp32); empty in the emulator."""
+    ...

@@ -8,7 +8,7 @@ See: https://docs.micropython.org/en/latest/library/vfs.html
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import state
 
@@ -17,17 +17,30 @@ import state
 _mounts: Dict[str, Tuple[Any, bool]] = {}
 
 
-def mount(fsobj: Any, mount_point: str, *, readonly: bool = False) -> None:
-    """Mount a filesystem object at ``mount_point``.
+def mount(
+    fsobj: Any = None, mount_point: Optional[str] = None, *, readonly: bool = False
+) -> Optional[List[Tuple[Any, str]]]:
+    """Mount a filesystem object at ``mount_point``, or list the mounts.
+
+    Called with no arguments (v1.25+) it returns a list of
+    ``(fsobj, mount_point)`` tuples for every active mount.
 
     Args:
         fsobj: Filesystem object exposing the VFS protocol.
         mount_point: Absolute mount point path (e.g. ``"/sd"``).
         readonly: When true, mount as read-only.
 
+    Returns:
+        list | None: The active mounts when called with no arguments.
+
     Raises:
         OSError: When ``mount_point`` is already mounted.
+        TypeError: When only one of ``fsobj`` and ``mount_point`` is given.
     """
+    if fsobj is None and mount_point is None:
+        return [(fs, point) for point, (fs, _ro) in _mounts.items()]
+    if fsobj is None or mount_point is None:
+        raise TypeError("mount() takes no arguments or both fsobj and mount_point")
     if mount_point in _mounts:
         raise OSError(17, "EEXIST")
     _mounts[mount_point] = (fsobj, readonly)
@@ -137,4 +150,105 @@ class VfsLfs2(_VfsBase):
         self.mtime = mtime
 
 
-__all__ = ["mount", "umount", "VfsFat", "VfsLfs2"]
+class VfsLfs1(_VfsBase):
+    """Stub LittleFS v1 filesystem backed by an arbitrary block device."""
+
+    def __init__(
+        self,
+        block_device: Any,
+        readsize: int = 32,
+        progsize: int = 32,
+        lookahead: int = 32,
+    ) -> None:
+        """Store LittleFS-specific tuning parameters.
+
+        Args:
+            block_device: Backing block device.
+            readsize: Read buffer size in bytes.
+            progsize: Program (write) buffer size in bytes.
+            lookahead: Lookahead buffer size in bytes.
+        """
+        super().__init__(block_device)
+        self.readsize = readsize
+        self.progsize = progsize
+        self.lookahead = lookahead
+
+
+class VfsPosix(_VfsBase):
+    """Filesystem object that accesses the host POSIX filesystem."""
+
+    def __init__(self, root: Any = None) -> None:
+        """Create a POSIX filesystem rooted at ``root``.
+
+        Args:
+            root: Host directory to use as the filesystem root, or None for
+                the current directory.
+        """
+        super().__init__(None)
+        self.root = root
+
+
+_ROMFS_MAGIC = b"\xd2\xcd\x31"
+
+
+class VfsRom(_VfsBase):
+    """Read-only ROMFS filesystem (validates the image header only).
+
+    The emulator does not parse ROMFS contents: ``open()`` of any path raises
+    ``OSError(ENOENT)`` and write modes raise ``OSError(EROFS)``.
+    """
+
+    def __init__(self, buffer: Any) -> None:
+        """Validate the ROMFS magic bytes.
+
+        Args:
+            buffer: bytes-like object holding a ROMFS image.
+
+        Raises:
+            OSError: ``ENODEV`` if ``buffer`` is too small or not ROMFS.
+        """
+        data = bytes(buffer[:len(_ROMFS_MAGIC)])
+        if data != _ROMFS_MAGIC:
+            raise OSError(19, "ENODEV")
+        super().__init__(buffer)
+
+    def open(self, path: str, mode: str = "r") -> Any:
+        """Open a file read-only.
+
+        Args:
+            path: File path inside the image.
+            mode: Open mode; anything but reading raises ``EROFS``.
+
+        Raises:
+            OSError: ``EROFS`` for write modes, otherwise ``ENOENT``.
+        """
+        if any(flag in mode for flag in "wa+x"):
+            raise OSError(30, "EROFS")
+        raise OSError(2, "ENOENT")
+
+
+def rom_ioctl(op: int, *args: Any) -> Any:
+    """Access the device's ROM partitions (ROMFS ports only).
+
+    The emulator has no ROM partitions: operation ``1`` reports ``0`` and
+    every other operation raises ``OSError(EINVAL)``.
+
+    Args:
+        op: Operation number (see the MicroPython docs).
+        *args: Operation arguments.
+
+    Returns:
+        int: ``0`` partitions for ``op == 1``.
+
+    Raises:
+        OSError: ``EINVAL`` for any other operation.
+    """
+    if op == 1:
+        return 0
+    raise OSError(22, "EINVAL")
+
+
+__all__ = [
+    "mount", "umount", "VfsFat", "VfsLfs1", "VfsLfs2", "VfsPosix", "VfsRom",
+    "rom_ioctl",
+]

@@ -51,6 +51,7 @@ def run():
     stop_pin = Pin(config.STOP_PIN_NUMBER, Pin.IN, Pin.PULL_UP)
 
     def callback(stop_pin):
+        """Stop the running script when the stop button pulls the pin low."""
         raise KeyboardInterrupt("Stop pin button pressed")
 
     stop_pin.irq(trigger=Pin.IRQ_FALLING, handler=callback)

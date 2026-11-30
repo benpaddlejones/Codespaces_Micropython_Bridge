@@ -1,5 +1,41 @@
 # MicroPython Mock Audit Report
 
+## Audit Date: November 30, 2026 - upgrade to MicroPython v1.29.0
+
+Method: read the v1.24-v1.29 release notes, then checked every Python-visible
+API against the v1.29 documentation (docs.micropython.org/en/v1.29.0). Only
+documented APIs were implemented.
+
+| Area | Result |
+| --- | --- |
+| `machine.Timer` | Constructor kwargs, `hard=`, `-1` default freq/period |
+| `machine.UART` | `irq()`, `IRQ_RX/RXIDLE/TXIDLE/BREAK` |
+| `machine.I2C` / `SPI` | Optional id, `timeout=`, `I2C.deinit()` |
+| `machine.WDT` | Signature corrected to `WDT(id=0, timeout=5000)` |
+| `machine.I2CTarget`, `Counter`, `Encoder`, `mem_backup` | New |
+| `network` | `ipconfig()`, `PPP`, `WLAN.IF_STA/IF_AP`, `STAT_CONNECT_FAIL` |
+| `rp2` | `DMATimer`; `side_pindir` already accepted by `asm_pio(**kwargs)` |
+| `vfs` | `mount()` with no arguments |
+| `sys.implementation` | `_build` |
+| Already correct | `os.urandom` rejects negative sizes (CPython does too); `re`/`socket`/`time` come from CPython |
+| Skipped (undocumented in 1.29) | `UART.readinto1`, WPA3 `SEC_*` constants |
+| Skipped (documented as a known difference) | strict `encode`/`decode` codecs, `sys.exit()` soft reset, 2000 epoch |
+
+Second pass (same day): the API completeness test
+(`test/test_api_completeness.py`, generated from the v1.29 docs) found 88
+documented APIs still missing; all were implemented except WiPy/pyboard-only
+items, which are listed with reasons in `test/api_allowlist.json`. The same pass
+fixed `zlib.decompress` (negative `wbits` was flipped to positive, breaking raw
+deflate) and `WDT`/`Pin.irq` signatures, and made the `u*` mocks supersets of
+their CPython modules.
+
+Open follow-ups: PIO programs are assembled but not executed; the type stubs
+were syntax-checked but not run through Pylance.
+
+---
+
+## Previous audit
+
 ## Audit Date: December 13, 2025
 
 ### Summary of Audit Fixes

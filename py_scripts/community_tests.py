@@ -438,15 +438,17 @@ def test_pin_interrupt():
         """Pin IRQ handler that counts button press events."""
         irq_count[0] += 1
 
-    # Contract: Pin.irq() returns None and accepts None to clear.
+    # Contract (MicroPython docs): Pin.irq() returns a callback object and
+    # accepts None to clear the handler.
     result = button.irq(handler=button_handler, trigger=Pin.IRQ_FALLING)
-    assert result is None, f"Pin.irq() must return None, got {result}"
+    assert result is not None and hasattr(result, "flags"), \
+        f"Pin.irq() must return a callback object, got {result}"
     cleared = button.irq(handler=None, trigger=Pin.IRQ_RISING)
-    assert cleared is None, f"Pin.irq(handler=None) must return None, got {cleared}"
+    assert cleared is not None, "Pin.irq(handler=None) must also return the callback object"
 
-    # Re-arming with FALLING must also be a no-op return-wise.
+    # Re-arming with FALLING returns the callback object again.
     re_armed = button.irq(handler=button_handler, trigger=Pin.IRQ_FALLING)
-    assert re_armed is None, f"Pin.irq() re-arm must return None, got {re_armed}"
+    assert re_armed is not None, "Pin.irq() re-arm must return the callback object"
 
 
 # =============================================================================

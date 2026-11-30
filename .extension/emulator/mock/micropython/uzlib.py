@@ -1,30 +1,50 @@
-"""MicroPython `uzlib` module emulator - wraps standard Python zlib."""
-from zlib import decompress as _decompress, compress as _compress
+"""MicroPython `zlib` module emulator - a superset of CPython's zlib.
 
-__all__ = ["decompress", "DecompIO"]
+The mock is installed as ``zlib``, so it re-exports everything from CPython's
+zlib (stdlib modules such as gzip need ``Z_SYNC_FLUSH`` and friends) and only
+overrides ``compress``/``decompress`` with the documented MicroPython
+signatures ``compress(data, wbits=15, /)`` and ``decompress(data, wbits=15, /)``.
+"""
+from zlib import *  # noqa: F401,F403
+from zlib import compress as _compress, decompress as _decompress
+
+__all__ = ["compress", "decompress", "DecompIO"]
 
 
-def decompress(data: bytes, wbits: int = 0, bufsize: int = 0) -> bytes:
-    """
-    Decompress data using zlib/gzip/raw deflate.
-    
+def compress(data: bytes, wbits: int = 15, /, **kwargs) -> bytes:
+    """Compress ``data`` (v1.29 ``zlib.compress``).
+
+    The second positional argument is ``wbits`` (MicroPython); CPython's
+    ``level=`` is still accepted as a keyword for stdlib callers.
+
     Args:
-        data: Compressed data
-        wbits: Window size bits (negative for raw deflate)
-        bufsize: Initial output buffer size (ignored in mock)
-    
+        data: Bytes to compress.
+        wbits: Window size: 9..15 for a zlib stream, negative for raw
+            deflate, 25..31 for gzip (same convention as CPython).
+        **kwargs: Extra CPython keyword arguments (for example ``level``).
+
     Returns:
-        Decompressed data
+        bytes: The compressed data.
     """
-    # MicroPython uses different wbits conventions
-    # wbits < 0 means raw deflate
-    # wbits = 0 means auto-detect
-    # wbits > 0 means zlib header
-    if wbits < 0:
-        wbits = -wbits
-    elif wbits == 0:
-        wbits = 15  # Default
-    return _decompress(data, wbits)
+    options = dict(kwargs)
+    options.setdefault("wbits", wbits)
+    return _compress(data, **options)
+
+
+def decompress(data: bytes, wbits: int = 15, /, *args, **kwargs) -> bytes:
+    """Decompress ``data`` (v1.29 ``zlib.decompress``).
+
+    Args:
+        data: Compressed bytes.
+        wbits: Window size / format, as for :func:`compress`; ``0`` reads the
+            window size from the zlib header and 35-47 auto-detects zlib or gzip.
+        *args: Extra CPython positional arguments (``bufsize``).
+        **kwargs: Extra CPython keyword arguments.
+
+    Returns:
+        bytes: The decompressed data.
+    """
+    return _decompress(data, wbits, *args, **kwargs)
 
 
 class DecompIO:

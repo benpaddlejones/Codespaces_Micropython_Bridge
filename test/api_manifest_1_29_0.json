@@ -1,0 +1,2567 @@
+{
+ "micropython_version": "1.29.0",
+ "source": "docs/library/*.rst at tag v1.29.0",
+ "modules": {
+  "aioespnow": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "AIOESPNow": {
+     "signature": "()",
+     "methods": {
+      "_aiter__": "() / async AIOESPNow.__anext__()"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "array": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "array": {
+     "signature": "(typecode, [iterable])",
+     "methods": {
+      "__add__": "(other)",
+      "__getitem__": "(index)",
+      "__iadd__": "(other)",
+      "__len__": "()",
+      "__repr__": "()",
+      "__setitem__": "(index, value)",
+      "append": "(val)",
+      "extend": "(iterable)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "asyncio": {
+   "platform": "",
+   "functions": {
+    "create_task": "(coro)",
+    "current_task": "()",
+    "gather": "(*awaitables, return_exceptions=False)",
+    "get_event_loop": "()",
+    "new_event_loop": "()",
+    "open_connection": "(host, port, ssl=None)",
+    "run": "(coro)",
+    "sleep": "(t)",
+    "sleep_ms": "(t)",
+    "start_server": "(callback, host, port, backlog=5, ssl=None)",
+    "wait_for": "(awaitable, timeout)",
+    "wait_for_ms": "(awaitable, timeout)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "Event": {
+     "signature": "()",
+     "methods": {
+      "clear": "()",
+      "is_set": "()",
+      "set": "()",
+      "wait": "()"
+     },
+     "attributes": []
+    },
+    "Lock": {
+     "signature": "()",
+     "methods": {
+      "acquire": "()",
+      "locked": "()",
+      "release": "()"
+     },
+     "attributes": []
+    },
+    "Loop": {
+     "signature": "()",
+     "methods": {
+      "call_exception_handler": "(context)",
+      "close": "()",
+      "create_task": "(coro)",
+      "default_exception_handler": "(context)",
+      "get_exception_handler": "()",
+      "run_forever": "()",
+      "run_until_complete": "(awaitable)",
+      "set_exception_handler": "(handler)",
+      "stop": "()"
+     },
+     "attributes": []
+    },
+    "Server": {
+     "signature": "()",
+     "methods": {
+      "close": "()",
+      "wait_closed": "()"
+     },
+     "attributes": []
+    },
+    "Stream": {
+     "signature": "()",
+     "methods": {
+      "close": "()",
+      "drain": "()",
+      "get_extra_info": "(v)",
+      "read": "(n=-1)",
+      "readexactly": "(n)",
+      "readinto": "(buf)",
+      "readline": "()",
+      "wait_closed": "()",
+      "write": "(buf)"
+     },
+     "attributes": []
+    },
+    "Task": {
+     "signature": "()",
+     "methods": {
+      "cancel": "()"
+     },
+     "attributes": []
+    },
+    "ThreadSafeFlag": {
+     "signature": "()",
+     "methods": {
+      "clear": "()",
+      "set": "()",
+      "wait": "()"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "binascii": {
+   "platform": "",
+   "functions": {
+    "a2b_base64": "(data)",
+    "b2a_base64": "(data, *, newline=True)",
+    "crc32": "(data, [value])",
+    "hexlify": "(data, [sep])",
+    "unhexlify": "(data)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "bluetooth": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "BLE": {
+     "signature": "()",
+     "methods": {
+      "active": "([active], /)",
+      "config": "(*, param=value, ...)",
+      "gap_advertise": "(interval_us, adv_data=None, *, resp_data=None, connectable=True)",
+      "gap_connect": "(addr_type, addr, scan_duration_ms=2000, min_conn_interval_us=None, max_conn_interval_us=None, /)",
+      "gap_disconnect": "(conn_handle, /)",
+      "gap_pair": "(conn_handle, /)",
+      "gap_passkey": "(conn_handle, action, passkey, /)",
+      "gap_scan": "(duration_ms, interval_us=1280000, window_us=11250, active=False, /)",
+      "gattc_discover_characteristics": "(conn_handle, start_handle, end_handle, uuid=None, /)",
+      "gattc_discover_descriptors": "(conn_handle, start_handle, end_handle, /)",
+      "gattc_discover_services": "(conn_handle, uuid=None, /)",
+      "gattc_exchange_mtu": "(conn_handle, /)",
+      "gattc_read": "(conn_handle, value_handle, /)",
+      "gattc_write": "(conn_handle, value_handle, data, mode=0, /)",
+      "gatts_indicate": "(conn_handle, value_handle, data=None, /)",
+      "gatts_notify": "(conn_handle, value_handle, data=None, /)",
+      "gatts_read": "(value_handle, /)",
+      "gatts_register_services": "(services_definition, /)",
+      "gatts_set_buffer": "(value_handle, len, append=False, /)",
+      "gatts_write": "(value_handle, data, send_update=False, /)",
+      "irq": "(handler, /)",
+      "l2cap_connect": "(conn_handle, psm, mtu, /)",
+      "l2cap_disconnect": "(conn_handle, cid, /)",
+      "l2cap_listen": "(psm, mtu, /)",
+      "l2cap_recvinto": "(conn_handle, cid, buf, /)",
+      "l2cap_send": "(conn_handle, cid, buf, /)"
+     },
+     "attributes": []
+    },
+    "UUID": {
+     "signature": "(value, /)",
+     "methods": {},
+     "attributes": []
+    }
+   }
+  },
+  "btree": {
+   "platform": "",
+   "functions": {
+    "open": "(stream, *, flags=0, pagesize=0, cachesize=0, minkeypage=0)"
+   },
+   "data": [
+    "DESC",
+    "INCL"
+   ],
+   "exceptions": [],
+   "classes": {}
+  },
+  "builtins": {
+   "platform": "",
+   "functions": {
+    "abs": "()",
+    "all": "()",
+    "any": "()",
+    "bin": "()",
+    "callable": "()",
+    "chr": "()",
+    "classmethod": "()",
+    "compile": "()",
+    "delattr": "(obj, name)",
+    "dir": "()",
+    "divmod": "()",
+    "enumerate": "()",
+    "eval": "()",
+    "exec": "()",
+    "filter": "()",
+    "getattr": "()",
+    "globals": "()",
+    "hasattr": "()",
+    "hash": "()",
+    "hex": "()",
+    "id": "()",
+    "input": "()",
+    "isinstance": "()",
+    "issubclass": "()",
+    "iter": "()",
+    "len": "()",
+    "locals": "()",
+    "map": "()",
+    "max": "()",
+    "min": "()",
+    "next": "()",
+    "oct": "()",
+    "open": "()",
+    "ord": "()",
+    "pow": "()",
+    "print": "()",
+    "property": "()",
+    "range": "()",
+    "repr": "()",
+    "reversed": "()",
+    "round": "()",
+    "setattr": "()",
+    "sorted": "()",
+    "staticmethod": "()",
+    "sum": "()",
+    "super": "()",
+    "type": "()",
+    "zip": "()"
+   },
+   "data": [],
+   "exceptions": [
+    "AssertionError",
+    "AttributeError",
+    "Exception",
+    "ImportError",
+    "IndexError",
+    "KeyError",
+    "KeyboardInterrupt",
+    "MemoryError",
+    "NameError",
+    "NotImplementedError",
+    "OSError",
+    "RuntimeError",
+    "StopIteration",
+    "SyntaxError",
+    "SystemExit",
+    "TypeError",
+    "ValueError",
+    "ZeroDivisionError"
+   ],
+   "classes": {
+    "bool": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "bytearray": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "bytes": {
+     "signature": "()",
+     "methods": {
+      "decode": "(encoding='utf-8', errors='strict')"
+     },
+     "attributes": []
+    },
+    "complex": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "dict": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "float": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "frozenset": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "int": {
+     "signature": "()",
+     "methods": {
+      "from_bytes": "(bytes, byteorder)",
+      "to_bytes": "(size, byteorder, /, *, signed=False)"
+     },
+     "attributes": []
+    },
+    "list": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "memoryview": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "object": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "set": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "slice": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    },
+    "str": {
+     "signature": "()",
+     "methods": {
+      "center": "(width)",
+      "encode": "(encoding='utf-8')"
+     },
+     "attributes": []
+    },
+    "tuple": {
+     "signature": "()",
+     "methods": {},
+     "attributes": []
+    }
+   }
+  },
+  "cmath": {
+   "platform": "",
+   "functions": {
+    "cos": "(z)",
+    "exp": "(z)",
+    "log": "(z)",
+    "log10": "(z)",
+    "phase": "(z)",
+    "polar": "(z)",
+    "rect": "(r, phi)",
+    "sin": "(z)",
+    "sqrt": "(z)"
+   },
+   "data": [
+    "e",
+    "pi"
+   ],
+   "exceptions": [],
+   "classes": {}
+  },
+  "collections": {
+   "platform": "",
+   "functions": {
+    "namedtuple": "(name, fields)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "OrderedDict": {
+     "signature": "(...)",
+     "methods": {
+      "popitem": "()"
+     },
+     "attributes": []
+    },
+    "deque": {
+     "signature": "(iterable, maxlen[, flags])",
+     "methods": {
+      "append": "(x)",
+      "appendleft": "(x)",
+      "extend": "(iterable)",
+      "pop": "()",
+      "popleft": "()"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "cryptolib": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "aes": {
+     "signature": "",
+     "methods": {
+      "__init__": "(key, mode, [IV])",
+      "decrypt": "(in_buf, [out_buf])",
+      "encrypt": "(in_buf, [out_buf])"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "deflate": {
+   "platform": "",
+   "functions": {},
+   "data": [
+    "AUTO",
+    "GZIP",
+    "RAW",
+    "ZLIB"
+   ],
+   "exceptions": [],
+   "classes": {
+    "DeflateIO": {
+     "signature": "(stream, format=AUTO, wbits=0, close=False, /)",
+     "methods": {},
+     "attributes": []
+    }
+   }
+  },
+  "errno": {
+   "platform": "",
+   "functions": {},
+   "data": [
+    "EAGAIN",
+    "EEXIST",
+    "errorcode"
+   ],
+   "exceptions": [],
+   "classes": {}
+  },
+  "esp": {
+   "platform": "",
+   "functions": {
+    "deepsleep": "(time_us=0, /)",
+    "flash_erase": "(sector_no)",
+    "flash_id": "()",
+    "flash_read": "(byte_offset, length_or_buffer)",
+    "flash_size": "()",
+    "flash_user_start": "()",
+    "flash_write": "(byte_offset, bytes)",
+    "osdebug": "(uart_no, [level])",
+    "set_native_code_location": "(start, length)",
+    "sleep_type": "([sleep_type])"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "esp32": {
+   "platform": "",
+   "functions": {
+    "gpio_deep_sleep_hold": "(enable)",
+    "idf_heap_info": "(capabilities)",
+    "idf_task_info": "()",
+    "raw_temperature": "()",
+    "wake_on_ext0": "(pin, level)",
+    "wake_on_ext1": "(pins, level)",
+    "wake_on_gpio": "(pins, level)",
+    "wake_on_touch": "(wake)",
+    "wake_on_ulp": "(wake)"
+   },
+   "data": [
+    "HEAP_DATA",
+    "HEAP_EXEC",
+    "WAKEUP_ALL_LOW",
+    "WAKEUP_ANY_HIGH"
+   ],
+   "exceptions": [],
+   "classes": {
+    "LDO": {
+     "signature": "(channel, voltage_mv, adjustable=False)",
+     "methods": {
+      "adjust_voltage": "(voltage_mv)",
+      "release": "()"
+     },
+     "attributes": []
+    },
+    "NVS": {
+     "signature": "(namespace)",
+     "methods": {
+      "commit": "()",
+      "erase_key": "(key)",
+      "get_blob": "(key, buffer)",
+      "get_i32": "(key)",
+      "set_blob": "(key, value)",
+      "set_i32": "(key, value)"
+     },
+     "attributes": []
+    },
+    "PCNT": {
+     "signature": "(id, *, ...)",
+     "methods": {
+      "init": "(*, ...)",
+      "irq": "(handler=None, trigger=PCNT.IRQ_ZERO)",
+      "value": "([value])"
+     },
+     "attributes": []
+    },
+    "Partition": {
+     "signature": "(id, block_size=4096, /)",
+     "methods": {
+      "find": "(type=TYPE_APP, subtype=0xff, label=None, block_size=4096)",
+      "get_next_update": "()",
+      "info": "()",
+      "ioctl": "(cmd, arg)",
+      "mark_app_valid_cancel_rollback": "()",
+      "readblocks": "(block_num, buf, offset)",
+      "set_boot": "()",
+      "writeblocks": "(block_num, buf, offset)"
+     },
+     "attributes": [
+      "BOOT",
+      "RUNNING",
+      "TYPE_APP",
+      "TYPE_DATA"
+     ]
+    },
+    "RMT": {
+     "signature": "(channel, *, pin=None, resolution_hz=10000000, clock_div=None, idle_level=False, num_symbols=48|64, tx_carrier=None)",
+     "methods": {
+      "active": "([boolean])",
+      "bitstream_channel": "([value])",
+      "bitstream_rmt": "([value])",
+      "clock_div": "()",
+      "deinit": "()",
+      "loop": "(enable_loop)",
+      "loop_count": "(n)",
+      "source_freq": "()",
+      "wait_done": "(*, timeout=0)",
+      "write_pulses": "(duration, data=True)"
+     },
+     "attributes": [
+      "PULSE_MAX"
+     ]
+    },
+    "ULP": {
+     "signature": "()",
+     "methods": {
+      "load_binary": "(load_addr, program_binary)",
+      "run": "(entry_point)",
+      "set_wakeup_period": "(period_index, period_us)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "espnow": {
+   "platform": "",
+   "functions": {},
+   "data": [
+    "RATE_11M",
+    "RATE_12M",
+    "RATE_1M",
+    "RATE_24M",
+    "RATE_2M",
+    "RATE_54M",
+    "RATE_5M",
+    "RATE_6M",
+    "RATE_LORA_250K",
+    "RATE_LORA_500K"
+   ],
+   "exceptions": [],
+   "classes": {
+    "ESPNow": {
+     "signature": "()",
+     "methods": {
+      "active": "([flag])",
+      "add_peer": "(mac, param=value, ...)   (ESP32 only)",
+      "any": "()",
+      "config": "('param')   (ESP32 only)",
+      "del_peer": "(mac)",
+      "get_peer": "(mac) (ESP32 only)",
+      "get_peers": "() (ESP32 only)",
+      "irecv": "([timeout_ms])",
+      "irq": "(callback) (ESP32 only)",
+      "mod_peer": "(mac, 'param'=value, ...) (ESP32 only)",
+      "peer_count": "() (ESP32 only)",
+      "recv": "([timeout_ms])",
+      "recvinto": "(data[, timeout_ms])",
+      "send": "(msg)   (ESP32 only)",
+      "set_pmk": "(pmk)",
+      "stats": "() (ESP32 only)"
+     },
+     "attributes": [
+      "peers_table"
+     ]
+    }
+   }
+  },
+  "framebuf": {
+   "platform": "",
+   "functions": {},
+   "data": [
+    "GS2_HMSB",
+    "GS4_HMSB",
+    "GS8",
+    "MONO_HLSB",
+    "MONO_HMSB",
+    "MONO_VLSB",
+    "RGB565"
+   ],
+   "exceptions": [],
+   "classes": {
+    "FrameBuffer": {
+     "signature": "(buffer, width, height, format, stride=width, /)",
+     "methods": {
+      "blit": "(fbuf, x, y, key=-1, palette=None)",
+      "ellipse": "(x, y, xr, yr, c[, f, m])",
+      "fill": "(c)",
+      "hline": "(x, y, w, c)",
+      "line": "(x1, y1, x2, y2, c)",
+      "pixel": "(x, y[, c])",
+      "poly": "(x, y, coords, c[, f])",
+      "rect": "(x, y, w, h, c[, f])",
+      "scroll": "(xstep, ystep)",
+      "text": "(s, x, y[, c])",
+      "vline": "(x, y, h, c)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "gc": {
+   "platform": "",
+   "functions": {
+    "collect": "()",
+    "disable": "()",
+    "enable": "()",
+    "isenabled": "()",
+    "mem_alloc": "()",
+    "mem_free": "()",
+    "threshold": "([amount])"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "gzip": {
+   "platform": "",
+   "functions": {
+    "compress": "(data, /)",
+    "decompress": "(data, /)",
+    "open": "(filename, mode, /)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "GzipFile": {
+     "signature": "(*, fileobj, mode)",
+     "methods": {},
+     "attributes": []
+    }
+   }
+  },
+  "hashlib": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "hash": {
+     "signature": "",
+     "methods": {
+      "digest": "()",
+      "hexdigest": "()",
+      "update": "(data)"
+     },
+     "attributes": []
+    },
+    "md5": {
+     "signature": "([data])",
+     "methods": {},
+     "attributes": []
+    },
+    "sha1": {
+     "signature": "([data])",
+     "methods": {},
+     "attributes": []
+    },
+    "sha256": {
+     "signature": "([data])",
+     "methods": {},
+     "attributes": []
+    }
+   }
+  },
+  "heapq": {
+   "platform": "",
+   "functions": {
+    "heapify": "(x)",
+    "heappop": "(heap)",
+    "heappush": "(heap, item)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "io": {
+   "platform": "",
+   "functions": {
+    "open": "(name, mode='r', **kwargs)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "BytesIO": {
+     "signature": "(alloc_size)",
+     "methods": {
+      "getvalue": "()"
+     },
+     "attributes": []
+    },
+    "IOBase": {
+     "signature": "()",
+     "methods": {
+      "ioctl": "(op, arg)",
+      "readinto": "(buf)",
+      "write": "(buf)"
+     },
+     "attributes": []
+    },
+    "StringIO": {
+     "signature": "(alloc_size)",
+     "methods": {},
+     "attributes": []
+    }
+   }
+  },
+  "json": {
+   "platform": "",
+   "functions": {
+    "dump": "(obj, stream, separators=None)",
+    "dumps": "(obj, separators=None)",
+    "load": "(stream)",
+    "loads": "(str)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "lcd160cr": {
+   "platform": "",
+   "functions": {},
+   "data": [
+    "LANDSCAPE",
+    "LANDSCAPE_UPSIDEDOWN",
+    "PORTRAIT",
+    "PORTRAIT_UPSIDEDOWN",
+    "STARTUP_DECO_INFO",
+    "STARTUP_DECO_MLOGO",
+    "STARTUP_DECO_NONE"
+   ],
+   "exceptions": [],
+   "classes": {
+    "LCD160CR": {
+     "signature": "(connect=None, *, pwr=None, i2c=None, spi=None, i2c_addr=98)",
+     "methods": {
+      "dot": "(x, y)",
+      "dot_no_clip": "(x, y)",
+      "erase": "()",
+      "fast_spi": "(flush=True)",
+      "feed_wdt": "()",
+      "get_line": "(x, y, buf)",
+      "get_pixel": "(x, y)",
+      "get_touch": "()",
+      "is_touched": "()",
+      "jpeg": "(buf)",
+      "jpeg_data": "(buf)",
+      "jpeg_start": "(total_len)",
+      "line": "(x1, y1, x2, y2)",
+      "line_no_clip": "(x1, y1, x2, y2)",
+      "poly_dot": "(data)",
+      "poly_line": "(data)",
+      "rect": "(x, y, w, h)",
+      "rect_interior": "(x, y, w, h)",
+      "rect_interior_no_clip": "(x, y, w, h)",
+      "rect_no_clip": "(x, y, w, h)",
+      "rect_outline": "(x, y, w, h)",
+      "rect_outline_no_clip": "(x, y, w, h)",
+      "reset": "()",
+      "rgb": "(r, g, b)",
+      "save_to_flash": "()",
+      "screen_dump": "(buf, x=0, y=0, w=None, h=None)",
+      "screen_load": "(buf)",
+      "set_brightness": "(value)",
+      "set_font": "(font, scale=0, bold=0, trans=0, scroll=0)",
+      "set_i2c_addr": "(addr)",
+      "set_orient": "(orient)",
+      "set_pen": "(line, fill)",
+      "set_pixel": "(x, y, c)",
+      "set_pos": "(x, y)",
+      "set_power": "(on)",
+      "set_scroll": "(on)",
+      "set_scroll_buf": "(s)",
+      "set_scroll_win": "(win, x=-1, y=0, w=0, h=0, vec=0, pat=0, fill=0x07e0, color=0)",
+      "set_scroll_win_param": "(win, param, value)",
+      "set_spi_win": "(x, y, w, h)",
+      "set_startup_deco": "(value)",
+      "set_text_color": "(fg, bg)",
+      "set_uart_baudrate": "(baudrate)",
+      "show_framebuf": "(buf)",
+      "touch_config": "(calib=False, save=False, irq=None)",
+      "write": "(s)"
+     },
+     "attributes": [
+      "h",
+      "w"
+     ]
+    }
+   }
+  },
+  "machine": {
+   "platform": "",
+   "functions": {
+    "bitstream": "(pin, encoding, timing, data, /)",
+    "bootloader": "([value])",
+    "deepsleep": "([time_ms])",
+    "disable_irq": "()",
+    "enable_irq": "(state)",
+    "freq": "([hz])",
+    "idle": "()",
+    "lightsleep": "([time_ms])",
+    "mem_backup": "(region=0)",
+    "reset": "()",
+    "reset_cause": "()",
+    "rng": "()",
+    "sleep": "()",
+    "soft_reset": "()",
+    "time_pulse_us": "(pin, pulse_level, timeout_us=1000000, /)",
+    "unique_id": "()",
+    "wake_pins": "()",
+    "wake_reason": "()"
+   },
+   "data": [
+    "DEEPSLEEP",
+    "DEEPSLEEP_RESET",
+    "HARD_RESET",
+    "IDLE",
+    "PIN_WAKE",
+    "PWRON_RESET",
+    "RTC_WAKE",
+    "SLEEP",
+    "SOFT_RESET",
+    "WDT_RESET",
+    "WLAN_WAKE",
+    "mem16",
+    "mem32",
+    "mem8"
+   ],
+   "exceptions": [],
+   "classes": {
+    "ADC": {
+     "signature": "(id, *, sample_ns, atten)",
+     "methods": {
+      "block": "()",
+      "init": "(*, sample_ns, atten)",
+      "read_u16": "()",
+      "read_uv": "()"
+     },
+     "attributes": []
+    },
+    "ADCBlock": {
+     "signature": "(id, *, bits)",
+     "methods": {
+      "connect": "(channel, source, *, ...)",
+      "init": "(*, bits)"
+     },
+     "attributes": []
+    },
+    "ADCWiPy": {
+     "signature": "(id=0, *, bits=12)",
+     "methods": {
+      "adcchannel": "()",
+      "channel": "(id, *, pin)",
+      "deinit": "()",
+      "init": "()"
+     },
+     "attributes": []
+    },
+    "CAN": {
+     "signature": "(id, *args, **kwargs)",
+     "methods": {
+      "cancel_send": "(index)",
+      "deinit": "()",
+      "get_counters": "(list=None /)",
+      "get_timings": "(list=None /)",
+      "init": "(bitrate, mode=CAN.MODE_NORMAL, sample_point=75, sjw=1, tseg1=None, tseg2=None)",
+      "irq": "(handler=None, trigger=0, hard=False)",
+      "recv": "(arg=None)",
+      "restart": "()",
+      "send": "(id, data, flags=0)",
+      "set_filters": "(filters)",
+      "state": "()"
+     },
+     "attributes": [
+      "FILTERS_MAX",
+      "FLAG_EXT_ID",
+      "FLAG_RTR",
+      "FLAG_UNORDERED",
+      "IRQ_RX",
+      "IRQ_STATE",
+      "IRQ_TX",
+      "IRQ_TX_FAILED",
+      "IRQ_TX_IDX_MASK",
+      "IRQ_TX_IDX_SHIFT",
+      "MODE_LOOPBACK",
+      "MODE_NORMAL",
+      "MODE_SILENT",
+      "MODE_SILENT_LOOPBACK",
+      "MODE_SLEEP",
+      "RECV_ERR_FULL",
+      "RECV_ERR_OVERRUN",
+      "STATE_ACTIVE",
+      "STATE_BUS_OFF",
+      "STATE_PASSIVE",
+      "STATE_STOPPED",
+      "STATE_WARNING",
+      "TX_QUEUE_LEN"
+     ]
+    },
+    "Counter": {
+     "signature": "(id, ...)",
+     "methods": {
+      "cycles": "([value])",
+      "deinit": "()",
+      "init": "(src, *, ...)",
+      "irq": "(handler=None, trigger=0, hard=False)",
+      "value": "([value])"
+     },
+     "attributes": [
+      "DOWN",
+      "FALLING",
+      "IRQ_INDEX",
+      "IRQ_MATCH",
+      "IRQ_RESET",
+      "IRQ_ROLL_OVER",
+      "IRQ_ROLL_UNDER",
+      "RISING",
+      "UP"
+     ]
+    },
+    "DAC": {
+     "signature": "(id)",
+     "methods": {
+      "write": "(value)"
+     },
+     "attributes": []
+    },
+    "Encoder": {
+     "signature": "(id, ...)",
+     "methods": {
+      "cycles": "([value])",
+      "deinit": "()",
+      "init": "(phase_a, phase_b, *, ...)",
+      "irq": "(handler=None, trigger=0, hard=False)",
+      "value": "([value])"
+     },
+     "attributes": [
+      "IRQ_INDEX",
+      "IRQ_MATCH",
+      "IRQ_RESET",
+      "IRQ_ROLL_OVER",
+      "IRQ_ROLL_UNDER"
+     ]
+    },
+    "I2C": {
+     "signature": "(id, *, scl, sda, freq=400000, timeout=50000)",
+     "methods": {
+      "deinit": "()",
+      "init": "(scl, sda, *, freq=400000)",
+      "readfrom": "(addr, nbytes, stop=True, /)",
+      "readfrom_into": "(addr, buf, stop=True, /)",
+      "readfrom_mem": "(addr, memaddr, nbytes, *, addrsize=8)",
+      "readfrom_mem_into": "(addr, memaddr, buf, *, addrsize=8)",
+      "readinto": "(buf, nack=True, /)",
+      "scan": "()",
+      "start": "()",
+      "stop": "()",
+      "write": "(buf)",
+      "writeto": "(addr, buf, stop=True, /)",
+      "writeto_mem": "(addr, memaddr, buf, *, addrsize=8)",
+      "writevto": "(addr, vector, stop=True, /)"
+     },
+     "attributes": []
+    },
+    "I2CTarget": {
+     "signature": "(id, addr, *, addrsize=7, mem=None, mem_addrsize=8, scl=None, sda=None)",
+     "methods": {
+      "deinit": "()",
+      "irq": "(handler=None, trigger=IRQ_END_READ|IRQ_END_WRITE, hard=False)",
+      "readinto": "(buf)",
+      "write": "(buf)"
+     },
+     "attributes": [
+      "IRQ_ADDR_MATCH_READ",
+      "IRQ_ADDR_MATCH_WRITE",
+      "IRQ_END_READ",
+      "IRQ_END_WRITE",
+      "IRQ_READ_REQ",
+      "IRQ_WRITE_REQ",
+      "memaddr"
+     ]
+    },
+    "I2S": {
+     "signature": "(id, *, sck, ws, sd, mck=None, mode, bits, format, rate, ibuf)",
+     "methods": {
+      "deinit": "()",
+      "init": "(sck, ...)",
+      "irq": "(handler)",
+      "readinto": "(buf)",
+      "shift": "(*, buf, bits, shift)",
+      "write": "(buf)"
+     },
+     "attributes": [
+      "MONO",
+      "RX",
+      "STEREO",
+      "TX"
+     ]
+    },
+    "PWM": {
+     "signature": "(dest, *, freq, duty_u16, duty_ns, invert=False)",
+     "methods": {
+      "deinit": "()",
+      "duty_ns": "([value])",
+      "duty_u16": "([value])",
+      "freq": "([value])",
+      "init": "(*, freq, duty_u16, duty_ns)"
+     },
+     "attributes": []
+    },
+    "Pin": {
+     "signature": "(id, mode=-1, pull=-1, *, value=None, drive=0, alt=-1)",
+     "methods": {
+      "__call__": "([x])",
+      "drive": "([drive])",
+      "high": "()",
+      "init": "(mode=-1, pull=-1, *, value=None, drive=0, alt=-1)",
+      "irq": "(handler=None, trigger=(Pin.IRQ_FALLING | Pin.IRQ_RISING), *, priority=1, wake=None, hard=False)",
+      "low": "()",
+      "mode": "([mode])",
+      "off": "()",
+      "on": "()",
+      "pull": "([pull])",
+      "toggle": "()",
+      "value": "([x])"
+     },
+     "attributes": [
+      "ALT",
+      "ALT_OPEN_DRAIN",
+      "ANALOG",
+      "DRIVE_0",
+      "DRIVE_1",
+      "DRIVE_2",
+      "IN",
+      "IRQ_FALLING",
+      "IRQ_HIGH_LEVEL",
+      "IRQ_LOW_LEVEL",
+      "IRQ_RISING",
+      "OPEN_DRAIN",
+      "OUT",
+      "PULL_DOWN",
+      "PULL_UP",
+      "board",
+      "cpu"
+     ]
+    },
+    "RTC": {
+     "signature": "(id=0, ...)",
+     "methods": {
+      "alarm": "(id, time, *, repeat=False)",
+      "alarm_cancel": "(alarm_id=0)",
+      "alarm_left": "(alarm_id=0)",
+      "datetime": "([datetimetuple])",
+      "deinit": "()",
+      "init": "(datetime)",
+      "irq": "(*, trigger, handler=None, wake=machine.IDLE)",
+      "memory": "([data])",
+      "now": "()"
+     },
+     "attributes": [
+      "ALARM0"
+     ]
+    },
+    "SD": {
+     "signature": "(id,... )",
+     "methods": {
+      "deinit": "()",
+      "init": "(id=0, pins=('GP10', 'GP11', 'GP15'))"
+     },
+     "attributes": []
+    },
+    "SDCard": {
+     "signature": "(slot=1)",
+     "methods": {},
+     "attributes": []
+    },
+    "SPI": {
+     "signature": "(id, ...)",
+     "methods": {
+      "deinit": "()",
+      "init": "(baudrate=1000000, *, polarity=0, phase=0, bits=8, firstbit=SPI.MSB, sck=None, mosi=None, miso=None, pins=(SCK, MOSI, MISO))",
+      "read": "(nbytes, write=0x00)",
+      "readinto": "(buf, write=0x00)",
+      "write": "(buf)",
+      "write_readinto": "(write_buf, read_buf)"
+     },
+     "attributes": [
+      "CONTROLLER",
+      "LSB",
+      "MSB"
+     ]
+    },
+    "Signal": {
+     "signature": "(pin_obj, invert=False)",
+     "methods": {
+      "__call__": "([x])",
+      "off": "()",
+      "on": "()",
+      "value": "([x])"
+     },
+     "attributes": []
+    },
+    "SoftI2C": {
+     "signature": "(scl, sda, *, freq=400000, timeout=50000)",
+     "methods": {},
+     "attributes": []
+    },
+    "SoftSPI": {
+     "signature": "(baudrate=500000, *, polarity=0, phase=0, bits=8, firstbit=MSB, sck=None, mosi=None, miso=None)",
+     "methods": {},
+     "attributes": [
+      "LSB",
+      "MSB"
+     ]
+    },
+    "Timer": {
+     "signature": "(id, /, ...)",
+     "methods": {
+      "deinit": "()",
+      "init": "(*, mode=Timer.PERIODIC, freq=-1, period=-1, callback=None, hard=True)"
+     },
+     "attributes": [
+      "ONE_SHOT",
+      "PERIODIC"
+     ]
+    },
+    "TimerWiPy": {
+     "signature": "(id, ...)",
+     "methods": {
+      "channel": "(channel, **, freq, period, polarity=TimerWiPy.POSITIVE, duty_cycle=0)",
+      "deinit": "()",
+      "init": "(mode, *, width=16)"
+     },
+     "attributes": [
+      "ONE_SHOT",
+      "PERIODIC"
+     ]
+    },
+    "UART": {
+     "signature": "(id, ...)",
+     "methods": {
+      "any": "()",
+      "deinit": "()",
+      "flush": "()",
+      "init": "(baudrate=9600, bits=8, parity=None, stop=1, *, ...)",
+      "irq": "(handler=None, trigger=0, hard=False)",
+      "read": "([nbytes])",
+      "readinto": "(buf[, nbytes])",
+      "readline": "()",
+      "sendbreak": "()",
+      "txdone": "()",
+      "write": "(buf)"
+     },
+     "attributes": [
+      "CTS",
+      "IRQ_BREAK",
+      "IRQ_RX",
+      "IRQ_RXIDLE",
+      "IRQ_TXIDLE",
+      "RTS"
+     ]
+    },
+    "USBDevice": {
+     "signature": "()",
+     "methods": {
+      "active": "(self, [value] /)",
+      "config": "(desc_dev, desc_cfg, desc_strs=None, open_itf_cb=None, reset_cb=None, control_xfer_cb=None, xfer_cb=None)",
+      "remote_wakeup": "(self)",
+      "stall": "(self, ep, [stall] /)",
+      "submit_xfer": "(self, ep, buffer /)"
+     },
+     "attributes": [
+      "BUILTIN_CDC",
+      "BUILTIN_CDC_MSC",
+      "BUILTIN_DEFAULT",
+      "BUILTIN_MSC",
+      "BUILTIN_NONE",
+      "XFER_FAILED",
+      "XFER_STALLED",
+      "XFER_SUCCESS",
+      "builtin_driver"
+     ]
+    },
+    "WDT": {
+     "signature": "(id=0, timeout=5000)",
+     "methods": {
+      "feed": "()"
+     },
+     "attributes": []
+    },
+    "adcchannel": {
+     "signature": "",
+     "methods": {
+      "deinit": "()",
+      "init": "()",
+      "value": "()"
+     },
+     "attributes": []
+    },
+    "timerchannel": {
+     "signature": "",
+     "methods": {
+      "duty_cycle": "([value])",
+      "freq": "([value])",
+      "irq": "(*, trigger, priority=1, handler=None)",
+      "period": "([value])"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "marshal": {
+   "platform": "",
+   "functions": {
+    "dumps": "(value, /)",
+    "loads": "(data, /)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "math": {
+   "platform": "",
+   "functions": {
+    "acos": "(x)",
+    "acosh": "(x)",
+    "asin": "(x)",
+    "asinh": "(x)",
+    "atan": "(x)",
+    "atan2": "(y, x)",
+    "atanh": "(x)",
+    "ceil": "(x)",
+    "copysign": "(x, y)",
+    "cos": "(x)",
+    "cosh": "(x)",
+    "degrees": "(x)",
+    "erf": "(x)",
+    "erfc": "(x)",
+    "exp": "(x)",
+    "expm1": "(x)",
+    "fabs": "(x)",
+    "floor": "(x)",
+    "fmod": "(x, y)",
+    "frexp": "(x)",
+    "gamma": "(x)",
+    "isfinite": "(x)",
+    "isinf": "(x)",
+    "isnan": "(x)",
+    "ldexp": "(x, exp)",
+    "lgamma": "(x)",
+    "log": "(x, base)",
+    "log10": "(x)",
+    "log2": "(x)",
+    "modf": "(x)",
+    "pow": "(x, y)",
+    "radians": "(x)",
+    "sin": "(x)",
+    "sinh": "(x)",
+    "sqrt": "(x)",
+    "tan": "(x)",
+    "tanh": "(x)",
+    "trunc": "(x)"
+   },
+   "data": [
+    "e",
+    "pi"
+   ],
+   "exceptions": [],
+   "classes": {}
+  },
+  "micropython": {
+   "platform": "",
+   "functions": {
+    "alloc_emergency_exception_buf": "(size)",
+    "const": "(expr)",
+    "heap_lock": "()",
+    "heap_locked": "()",
+    "heap_unlock": "()",
+    "kbd_intr": "(chr)",
+    "mem_info": "([verbose])",
+    "opt_level": "([level])",
+    "qstr_info": "([verbose])",
+    "schedule": "(func, arg)",
+    "stack_use": "()"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "RingIO": {
+     "signature": "(buffer)",
+     "methods": {
+      "any": "()",
+      "close": "()",
+      "read": "([nbytes])",
+      "readinto": "(buf[, nbytes])",
+      "readline": "([nbytes])",
+      "write": "(buf)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "mimxrt": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "Flash": {
+     "signature": "()",
+     "methods": {
+      "ioctl": "(cmd, arg)",
+      "readblocks": "(block_num, buf, offset)",
+      "writeblocks": "(block_num, buf, offset)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "neopixel": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "NeoPixel": {
+     "signature": "(pin, n, *, bpp=3, timing=1)",
+     "methods": {
+      "__getitem__": "(index)",
+      "__len__": "()",
+      "__setitem__": "(index, val)",
+      "fill": "(pixel)",
+      "write": "()"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "network": {
+   "platform": "",
+   "functions": {
+    "country": "([code])",
+    "hostname": "([name])",
+    "ipconfig": "(param=value, ...)",
+    "phy_mode": "([mode])"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "AbstractNIC": {
+     "signature": "(id=None, ...)",
+     "methods": {
+      "active": "([is_active])",
+      "config": "(param=value, ...)",
+      "connect": "([service_id, key=None, *, ...])",
+      "disconnect": "()",
+      "ifconfig": "([(ip, subnet, gateway, dns)])",
+      "ipconfig": "(param=value, ...)",
+      "isconnected": "()",
+      "scan": "(*, ...)",
+      "status": "([param])"
+     },
+     "attributes": []
+    },
+    "LAN": {
+     "signature": "(id, *, phy_type=<board_default>, phy_addr=<board_default>, ref_clk_mode=<board_default>)",
+     "methods": {
+      "active": "([state])",
+      "config": "(config_parameters)",
+      "ifconfig": "([(ip, subnet, gateway, dns)])",
+      "isconnected": "()",
+      "status": "()"
+     },
+     "attributes": []
+    },
+    "PPP": {
+     "signature": "(stream)",
+     "methods": {
+      "config": "(config_parameters)",
+      "connect": "(security=SEC_NONE, user=None, key=None)",
+      "disconnect": "()",
+      "ifconfig": "([(ip, subnet, gateway, dns)])",
+      "ipconfig": "(param=value, ...)",
+      "isconnected": "()",
+      "poll": "([irq_arg])",
+      "status": "()"
+     },
+     "attributes": [
+      "SEC_CHAP",
+      "SEC_NONE",
+      "SEC_PAP"
+     ]
+    },
+    "USBD_NCM": {
+     "signature": "()",
+     "methods": {
+      "active": "([is_active])",
+      "ifconfig": "([(ip, subnet, gateway, dns)])",
+      "ipconfig": "(param=value, ...)",
+      "isconnected": "()",
+      "status": "()"
+     },
+     "attributes": []
+    },
+    "WIZNET5K": {
+     "signature": "(spi, pin_cs, pin_rst)",
+     "methods": {
+      "regs": "()"
+     },
+     "attributes": []
+    },
+    "WLAN": {
+     "signature": "(interface_id)",
+     "methods": {
+      "active": "([is_active])",
+      "config": "(param=value, ...)",
+      "connect": "(ssid=None, key=None, *, bssid=None)",
+      "csi_available": "()",
+      "csi_disable": "()",
+      "csi_dropped": "()",
+      "csi_enable": "(buffer_size=16)",
+      "csi_read": "([result])",
+      "disconnect": "()",
+      "ifconfig": "([(ip, subnet, gateway, dns)])",
+      "isconnected": "()",
+      "scan": "()",
+      "status": "([param])"
+     },
+     "attributes": [
+      "BANDWIDTH_160",
+      "BANDWIDTH_20",
+      "BANDWIDTH_40",
+      "BANDWIDTH_80",
+      "BANDWIDTH_80_80",
+      "PM_NONE",
+      "PM_PERFORMANCE",
+      "PM_POWERSAVE",
+      "PROTOCOL_DEFAULT",
+      "PROTOCOL_LR"
+     ]
+    },
+    "WLANWiPy": {
+     "signature": "(id=0, ...)",
+     "methods": {
+      "antenna": "([antenna])",
+      "auth": "([auth])",
+      "channel": "([channel])",
+      "connect": "(ssid, *, auth=None, bssid=None, timeout=None)",
+      "disconnect": "()",
+      "init": "(mode, *, ssid, auth, channel, antenna)",
+      "ipconfig": "(param=value, ...)",
+      "irq": "(*, handler, wake)",
+      "isconnected": "()",
+      "mac": "([mac_addr])",
+      "mode": "([mode])",
+      "scan": "()",
+      "ssid": "([ssid])"
+     },
+     "attributes": [
+      "AP",
+      "EXT_ANT",
+      "INT_ANT",
+      "STA",
+      "WEP",
+      "WPA",
+      "WPA2"
+     ]
+    }
+   }
+  },
+  "openamp": {
+   "platform": "",
+   "functions": {
+    "new_service_callback": "(ns_callback)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "Endpoint": {
+     "signature": "(name, callback, src=ENDPOINT_ADDR_ANY, dest=ENDPOINT_ADDR_ANY)",
+     "methods": {
+      "deinit": "()",
+      "is_ready": "()",
+      "send": "(src=-1, dest=-1, timeout=-1)"
+     },
+     "attributes": []
+    },
+    "RemoteProc": {
+     "signature": "(entry)",
+     "methods": {
+      "shutdown": "()",
+      "start": "()",
+      "stop": "()"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "os": {
+   "platform": "",
+   "functions": {
+    "chdir": "(path)",
+    "dupterm": "(stream_object, index=0, /)",
+    "dupterm_notify": "(obj_in, /)",
+    "getcwd": "()",
+    "ilistdir": "([dir])",
+    "listdir": "([dir])",
+    "mkdir": "(path)",
+    "mount": "(fsobj, mount_point, *, readonly)",
+    "remove": "(path)",
+    "rename": "(old_path, new_path)",
+    "rmdir": "(path)",
+    "stat": "(path)",
+    "statvfs": "(path)",
+    "sync": "()",
+    "umount": "(mount_point)",
+    "uname": "()",
+    "urandom": "(n)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "VfsFat": {
+     "signature": "(block_dev)",
+     "methods": {},
+     "attributes": []
+    },
+    "VfsLfs1": {
+     "signature": "(block_dev, readsize=32, progsize=32, lookahead=32)",
+     "methods": {},
+     "attributes": []
+    },
+    "VfsLfs2": {
+     "signature": "(block_dev, readsize=32, progsize=32, lookahead=32, mtime=True)",
+     "methods": {},
+     "attributes": []
+    },
+    "VfsPosix": {
+     "signature": "(root=None)",
+     "methods": {},
+     "attributes": []
+    }
+   }
+  },
+  "platform": {
+   "platform": "",
+   "functions": {
+    "libc_ver": "()",
+    "platform": "()",
+    "processor": "()",
+    "python_compiler": "()"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "pyb": {
+   "platform": "",
+   "functions": {
+    "bootloader": "()",
+    "delay": "(ms)",
+    "disable_irq": "()",
+    "elapsed_micros": "(start)",
+    "elapsed_millis": "(start)",
+    "enable_irq": "(state=True)",
+    "fault_debug": "(value)",
+    "freq": "([sysclk[, hclk[, pclk1[, pclk2]]]])",
+    "hard_reset": "()",
+    "have_cdc": "()",
+    "hid": "((buttons, x, y, z))",
+    "info": "([dump_alloc_table])",
+    "main": "(filename)",
+    "micros": "()",
+    "millis": "()",
+    "mount": "(device, mountpoint, *, readonly=False, mkfs=False)",
+    "repl_uart": "(uart)",
+    "rng": "()",
+    "standby": "()",
+    "stop": "()",
+    "sync": "()",
+    "udelay": "(us)",
+    "unique_id": "()",
+    "usb_mode": "([modestr], port=-1, vid=0xf055, pid=-1, msc=(), hid=pyb.hid_mouse, high_speed=False)",
+    "wfi": "()"
+   },
+   "data": [
+    "hid_keyboard",
+    "hid_mouse"
+   ],
+   "exceptions": [],
+   "classes": {
+    "ADC": {
+     "signature": "(pin)",
+     "methods": {
+      "read": "()",
+      "read_timed": "(buf, timer)",
+      "read_timed_multi": "((adcx, adcy, ...), (bufx, bufy, ...), timer)"
+     },
+     "attributes": []
+    },
+    "Accel": {
+     "signature": "()",
+     "methods": {
+      "filtered_xyz": "()",
+      "tilt": "()",
+      "x": "()",
+      "y": "()",
+      "z": "()"
+     },
+     "attributes": []
+    },
+    "CAN": {
+     "signature": "(bus, ...)",
+     "methods": {
+      "any": "(fifo)",
+      "clearfilter": "(bank, extframe=False)",
+      "deinit": "()",
+      "info": "([list])",
+      "recv": "(fifo, list=None, *, timeout=5000)",
+      "restart": "()",
+      "rxcallback": "(fifo, fun)",
+      "send": "(data, id, *, timeout=0, rtr=False, extframe=False, fdf=False, brs=False)",
+      "setfilter": "(bank, mode, fifo, params, *, rtr, extframe=False)",
+      "state": "()"
+     },
+     "attributes": [
+      "BUS_OFF",
+      "DUAL",
+      "ERROR_ACTIVE",
+      "ERROR_PASSIVE",
+      "ERROR_WARNING",
+      "LIST16",
+      "LIST32",
+      "LOOPBACK",
+      "MASK",
+      "MASK16",
+      "MASK32",
+      "NORMAL",
+      "RANGE",
+      "SILENT",
+      "SILENT_LOOPBACK",
+      "STOPPED"
+     ]
+    },
+    "DAC": {
+     "signature": "(port, bits=8, *, buffering=None)",
+     "methods": {
+      "deinit": "()",
+      "init": "(bits=8, *, buffering=None)",
+      "noise": "(freq)",
+      "triangle": "(freq)",
+      "write": "(value)",
+      "write_timed": "(data, freq, *, mode=DAC.NORMAL)"
+     },
+     "attributes": [
+      "CIRCULAR",
+      "NORMAL"
+     ]
+    },
+    "ExtInt": {
+     "signature": "(pin, mode, pull, callback)",
+     "methods": {
+      "disable": "()",
+      "enable": "()",
+      "line": "()",
+      "regs": "()",
+      "swint": "()"
+     },
+     "attributes": [
+      "IRQ_FALLING",
+      "IRQ_RISING",
+      "IRQ_RISING_FALLING"
+     ]
+    },
+    "Flash": {
+     "signature": "(*, start=-1, len=-1)",
+     "methods": {
+      "ioctl": "(cmd, arg)",
+      "readblocks": "(block_num, buf, offset)",
+      "writeblocks": "(block_num, buf, offset)"
+     },
+     "attributes": []
+    },
+    "I2C": {
+     "signature": "(bus, ...)",
+     "methods": {
+      "deinit": "()",
+      "init": "(mode, *, addr=0x12, baudrate=400000, gencall=False, dma=False)",
+      "is_ready": "(addr)",
+      "mem_read": "(data, addr, memaddr, *, timeout=5000, addr_size=8)",
+      "mem_write": "(data, addr, memaddr, *, timeout=5000, addr_size=8)",
+      "recv": "(recv, addr=0x00, *, timeout=5000)",
+      "scan": "()",
+      "send": "(send, addr=0x00, *, timeout=5000)"
+     },
+     "attributes": [
+      "CONTROLLER",
+      "PERIPHERAL"
+     ]
+    },
+    "LCD": {
+     "signature": "(skin_position)",
+     "methods": {
+      "command": "(instr_data, buf)",
+      "contrast": "(value)",
+      "fill": "(colour)",
+      "get": "(x, y)",
+      "light": "(value)",
+      "pixel": "(x, y, colour)",
+      "show": "()",
+      "text": "(str, x, y, colour)",
+      "write": "(str)"
+     },
+     "attributes": []
+    },
+    "LED": {
+     "signature": "(id)",
+     "methods": {
+      "intensity": "([value])",
+      "off": "()",
+      "on": "()",
+      "toggle": "()"
+     },
+     "attributes": []
+    },
+    "Pin": {
+     "signature": "(id, ...)",
+     "methods": {
+      "__str__": "()",
+      "af": "()",
+      "af_list": "()",
+      "debug": "([state])",
+      "dict": "([dict])",
+      "gpio": "()",
+      "init": "(mode, pull=Pin.PULL_NONE, *, value=None, alt=-1)",
+      "mapper": "([fun])",
+      "mode": "()",
+      "name": "()",
+      "names": "()",
+      "pin": "()",
+      "port": "()",
+      "pull": "()",
+      "value": "([value])"
+     },
+     "attributes": [
+      "AF_OD",
+      "AF_PP",
+      "ALT",
+      "ANALOG",
+      "IN",
+      "OUT_OD",
+      "OUT_PP",
+      "PULL_DOWN",
+      "PULL_NONE",
+      "PULL_UP"
+     ]
+    },
+    "RTC": {
+     "signature": "()",
+     "methods": {
+      "calibration": "(cal)",
+      "datetime": "([datetimetuple])",
+      "info": "()",
+      "wakeup": "(timeout, callback=None)"
+     },
+     "attributes": []
+    },
+    "SPI": {
+     "signature": "(bus, ...)",
+     "methods": {
+      "deinit": "()",
+      "init": "(mode, baudrate=328125, *, prescaler=-1, polarity=1, phase=0, bits=8, firstbit=SPI.MSB, ti=False, crc=None)",
+      "recv": "(recv, *, timeout=5000)",
+      "send": "(send, *, timeout=5000)",
+      "send_recv": "(send, recv=None, *, timeout=5000)"
+     },
+     "attributes": [
+      "CONTROLLER",
+      "LSB",
+      "MSB",
+      "PERIPHERAL"
+     ]
+    },
+    "Servo": {
+     "signature": "(id)",
+     "methods": {
+      "angle": "([angle, time=0])",
+      "calibration": "([pulse_min, pulse_max, pulse_centre, [pulse_angle_90, pulse_speed_100]])",
+      "pulse_width": "([value])",
+      "speed": "([speed, time=0])"
+     },
+     "attributes": []
+    },
+    "Switch": {
+     "signature": "()",
+     "methods": {
+      "__call__": "()",
+      "callback": "(fun)",
+      "value": "()"
+     },
+     "attributes": []
+    },
+    "Timer": {
+     "signature": "(id, ...)",
+     "methods": {
+      "callback": "(fun)",
+      "channel": "(channel, mode, ...)",
+      "counter": "([value])",
+      "deinit": "()",
+      "freq": "([value])",
+      "init": "(*, freq, prescaler, period, mode=Timer.UP, div=1, callback=None, deadtime=0, brk=Timer.BRK_OFF, hard=True)",
+      "period": "([value])",
+      "prescaler": "([value])",
+      "source_freq": "()"
+     },
+     "attributes": [
+      "BRK_HIGH",
+      "BRK_LOW",
+      "BRK_OFF",
+      "CENTER",
+      "DOWN",
+      "UP"
+     ]
+    },
+    "UART": {
+     "signature": "(bus, ...)",
+     "methods": {
+      "any": "()",
+      "deinit": "()",
+      "init": "(baudrate, bits=8, parity=None, stop=1, *, timeout=0, flow=0, timeout_char=0, read_buf_len=64)",
+      "read": "([nbytes])",
+      "readchar": "()",
+      "readinto": "(buf[, nbytes])",
+      "readline": "()",
+      "sendbreak": "()",
+      "write": "(buf)",
+      "writechar": "(char)"
+     },
+     "attributes": [
+      "CTS",
+      "RTS"
+     ]
+    },
+    "USB_HID": {
+     "signature": "()",
+     "methods": {
+      "recv": "(data, *, timeout=5000)",
+      "send": "(data)"
+     },
+     "attributes": []
+    },
+    "USB_VCP": {
+     "signature": "(id=0)",
+     "methods": {
+      "any": "()",
+      "close": "()",
+      "init": "(*, flow=-1)",
+      "irq": "(handler=None, trigger=IRQ_RX, hard=False)",
+      "isconnected": "()",
+      "read": "([nbytes])",
+      "readinto": "(buf, [maxlen])",
+      "readline": "()",
+      "readlines": "()",
+      "recv": "(data, *, timeout=5000)",
+      "send": "(data, *, timeout=5000)",
+      "setinterrupt": "(chr)",
+      "write": "(buf)"
+     },
+     "attributes": [
+      "CTS",
+      "IRQ_RX",
+      "RTS"
+     ]
+    },
+    "pinaf": {
+     "signature": "",
+     "methods": {
+      "__str__": "()",
+      "index": "()",
+      "name": "()",
+      "reg": "()"
+     },
+     "attributes": []
+    },
+    "timerchannel": {
+     "signature": "",
+     "methods": {
+      "callback": "(fun)",
+      "capture": "([value])",
+      "compare": "([value])",
+      "pulse_width": "([value])",
+      "pulse_width_ns": "([value])",
+      "pulse_width_percent": "([value])",
+      "pulse_width_us": "([value])"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "random": {
+   "platform": "",
+   "functions": {
+    "choice": "(sequence)",
+    "getrandbits": "(n)",
+    "randint": "(a, b)",
+    "random": "()",
+    "randrange": "(start, stop[, step])",
+    "seed": "(n=None, /)",
+    "uniform": "(a, b)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "re": {
+   "platform": "",
+   "functions": {
+    "compile": "(regex_str, [flags])",
+    "match": "(regex_str, string)",
+    "search": "(regex_str, string)",
+    "sub": "(regex_str, replace, string, count=0, flags=0, /)"
+   },
+   "data": [
+    "DEBUG"
+   ],
+   "exceptions": [],
+   "classes": {
+    "match": {
+     "signature": "",
+     "methods": {
+      "end": "([index])",
+      "group": "(index)",
+      "groups": "()",
+      "span": "([index])",
+      "start": "([index])"
+     },
+     "attributes": []
+    },
+    "regex": {
+     "signature": "",
+     "methods": {
+      "match": "(string, [pos, [endpos]])",
+      "search": "(string, [pos, [endpos]])",
+      "split": "(string, max_split=-1, /)",
+      "sub": "(replace, string, count=0, flags=0, /)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "rp2": {
+   "platform": "",
+   "functions": {
+    "asm_pio": "(*, out_init=None, set_init=None, sideset_init=None, side_pindir=False, in_shiftdir=PIO.SHIFT_LEFT, out_shiftdir=PIO.SHIFT_LEFT, autopush=False, autopull=False, push_thresh=32, pull_thresh=32, fifo_join=PIO.JOIN_NONE)",
+    "asm_pio_encode": "(instr, sideset_count, sideset_opt=False)",
+    "bootsel_button": "()"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "DMA": {
+     "signature": "()",
+     "methods": {
+      "active": "([value])",
+      "close": "()",
+      "config": "(read=None, write=None, count=None, ctrl=None, trigger=False)",
+      "irq": "(handler=None, hard=False)",
+      "pack_ctrl": "(default=None, **kwargs)",
+      "unpack_ctrl": "(value)"
+     },
+     "attributes": [
+      "channel",
+      "count",
+      "ctrl",
+      "read",
+      "registers",
+      "write"
+     ]
+    },
+    "DMATimer": {
+     "signature": "(timer_id=None, *, freq=None, ratio=None)",
+     "methods": {
+      "close": "()"
+     },
+     "attributes": [
+      "freq",
+      "ratio"
+     ]
+    },
+    "Flash": {
+     "signature": "()",
+     "methods": {
+      "ioctl": "(cmd, arg)",
+      "readblocks": "(block_num, buf, offset)",
+      "writeblocks": "(block_num, buf, offset)"
+     },
+     "attributes": []
+    },
+    "PIO": {
+     "signature": "(id)",
+     "methods": {
+      "add_program": "(program)",
+      "gpio_base": "([base])",
+      "irq": "(handler=None, trigger=IRQ_SM0|IRQ_SM1|IRQ_SM2|IRQ_SM3, hard=False)",
+      "remove_program": "([program])",
+      "state_machine": "(id, [program, ...])"
+     },
+     "attributes": [
+      "IN_HIGH",
+      "IN_LOW",
+      "IRQ_SM0",
+      "IRQ_SM1",
+      "IRQ_SM2",
+      "IRQ_SM3",
+      "JOIN_NONE",
+      "JOIN_RX",
+      "JOIN_TX",
+      "OUT_HIGH",
+      "OUT_LOW",
+      "SHIFT_LEFT",
+      "SHIFT_RIGHT"
+     ]
+    },
+    "PIOASMError": {
+     "signature": "",
+     "methods": {},
+     "attributes": []
+    },
+    "StateMachine": {
+     "signature": "(id, [program, ...])",
+     "methods": {
+      "active": "([value])",
+      "exec": "(instr)",
+      "get": "(buf=None, shift=0)",
+      "init": "(program, freq=-1, *, in_base=None, out_base=None, set_base=None, jmp_pin=None, sideset_base=None, in_shiftdir=None, out_shiftdir=None, push_thresh=None, pull_thresh=None)",
+      "irq": "(handler=None, trigger=0|1, hard=False)",
+      "put": "(value, shift=0)",
+      "restart": "()",
+      "rx_fifo": "()",
+      "tx_fifo": "()"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "select": {
+   "platform": "",
+   "functions": {
+    "poll": "()",
+    "select": "(rlist, wlist, xlist[, timeout])"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "poll": {
+     "signature": "",
+     "methods": {
+      "ipoll": "(timeout=-1, flags=0, /)",
+      "modify": "(obj, eventmask)",
+      "poll": "(timeout=-1, /)",
+      "register": "(obj[, eventmask])",
+      "unregister": "(obj)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "socket": {
+   "platform": "",
+   "functions": {
+    "getaddrinfo": "(host, port, af=0, type=0, proto=0, flags=0, /)",
+    "inet_ntop": "(af, bin_addr)",
+    "inet_pton": "(af, txt_addr)"
+   },
+   "data": [
+    "AF_INET",
+    "AF_INET6",
+    "IPPROTO_SEC",
+    "IPPROTO_TCP",
+    "IPPROTO_UDP",
+    "SOCK_DGRAM",
+    "SOCK_STREAM"
+   ],
+   "exceptions": [
+    "error"
+   ],
+   "classes": {
+    "socket": {
+     "signature": "(af=AF_INET, type=SOCK_STREAM, proto=IPPROTO_TCP, /)",
+     "methods": {
+      "accept": "()",
+      "bind": "(address)",
+      "close": "()",
+      "connect": "(address)",
+      "listen": "([backlog])",
+      "makefile": "(mode='rb', buffering=0, /)",
+      "read": "([size])",
+      "readinto": "(buf[, nbytes])",
+      "readline": "()",
+      "recv": "(bufsize, [flags])",
+      "recvfrom": "(bufsize, [flags])",
+      "send": "(bytes)",
+      "sendall": "(bytes)",
+      "sendto": "(bytes, address)",
+      "setblocking": "(flag)",
+      "setsockopt": "(level, optname, value)",
+      "settimeout": "(value)",
+      "write": "(buf)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "ssl": {
+   "platform": "",
+   "functions": {
+    "wrap_socket": "(sock, server_side=False, key=None, cert=None, cert_reqs=CERT_NONE, cadata=None, server_hostname=None, do_handshake=True)"
+   },
+   "data": [
+    "CERT_NONE",
+    "CERT_OPTIONAL",
+    "CERT_REQUIRED",
+    "PROTOCOL_TLS_CLIENT",
+    "PROTOCOL_TLS_SERVER",
+    "SSLError"
+   ],
+   "exceptions": [],
+   "classes": {
+    "SSLContext": {
+     "signature": "(protocol, /)",
+     "methods": {
+      "get_ciphers": "()",
+      "load_cert_chain": "(certfile, keyfile)",
+      "load_verify_locations": "(cafile=None, cadata=None)",
+      "set_ciphers": "(ciphers)",
+      "wrap_socket": "(sock, *, server_side=False, do_handshake_on_connect=True, server_hostname=None, client_id=None)"
+     },
+     "attributes": [
+      "psk_identity",
+      "psk_key",
+      "server_psk_keys",
+      "verify_mode"
+     ]
+    }
+   }
+  },
+  "stm": {
+   "platform": "",
+   "functions": {
+    "rfcore_fw_version": "(id)",
+    "rfcore_status": "()",
+    "rfcore_sys_hci": "(ogf, ocf, data, timeout_ms=0)",
+    "subghz_cs": "(level)",
+    "subghz_irq": "(handler)",
+    "subghz_is_busy": "()"
+   },
+   "data": [
+    "GPIOA",
+    "GPIOB",
+    "GPIO_BSRR",
+    "GPIO_IDR",
+    "GPIO_ODR",
+    "mem16",
+    "mem32",
+    "mem8"
+   ],
+   "exceptions": [],
+   "classes": {}
+  },
+  "string.templatelib": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "Interpolation": {
+     "signature": "(value, expression='', conversion=None, format_spec='')",
+     "methods": {},
+     "attributes": [
+      "conversion",
+      "expression",
+      "format_spec",
+      "value"
+     ]
+    },
+    "Template": {
+     "signature": "(*args)",
+     "methods": {
+      "__add__": "(other)",
+      "__iter__": "()"
+     },
+     "attributes": [
+      "interpolations",
+      "strings",
+      "values"
+     ]
+    }
+   }
+  },
+  "struct": {
+   "platform": "",
+   "functions": {
+    "calcsize": "(fmt)",
+    "pack": "(fmt, v1, v2, ...)",
+    "pack_into": "(fmt, buffer, offset, v1, v2, ...)",
+    "unpack": "(fmt, data)",
+    "unpack_from": "(fmt, data, offset=0, /)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "sys": {
+   "platform": "",
+   "functions": {
+    "atexit": "(func)",
+    "exit": "(retval=0, /)",
+    "print_exception": "(exc, file=sys.stdout, /)",
+    "settrace": "(tracefunc)"
+   },
+   "data": [
+    "argv",
+    "byteorder",
+    "implementation",
+    "maxsize",
+    "modules",
+    "path",
+    "platform",
+    "ps1",
+    "ps2",
+    "stderr",
+    "stdin",
+    "stdout",
+    "tracebacklimit",
+    "version",
+    "version_info"
+   ],
+   "exceptions": [],
+   "classes": {}
+  },
+  "time": {
+   "platform": "",
+   "functions": {
+    "gmtime": "([secs])",
+    "localtime": "([secs])",
+    "mktime": "(date_time_tuple)",
+    "sleep": "(seconds)",
+    "sleep_ms": "(ms)",
+    "sleep_us": "(us)",
+    "ticks_add": "(ticks, delta)",
+    "ticks_cpu": "()",
+    "ticks_diff": "(ticks1, ticks2)",
+    "ticks_ms": "()",
+    "ticks_us": "()",
+    "time": "()",
+    "time_ns": "()"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "uctypes": {
+   "platform": "",
+   "functions": {
+    "addressof": "(obj)",
+    "bytearray_at": "(addr, size)",
+    "bytes_at": "(addr, size)",
+    "sizeof": "(struct, layout_type=NATIVE, /)"
+   },
+   "data": [
+    "ARRAY",
+    "BIG_ENDIAN",
+    "FLOAT32",
+    "FLOAT64",
+    "INT16",
+    "INT32",
+    "INT64",
+    "INT8",
+    "LITTLE_ENDIAN",
+    "NATIVE",
+    "PTR",
+    "UINT16",
+    "UINT32",
+    "UINT64",
+    "UINT8",
+    "VOID"
+   ],
+   "exceptions": [],
+   "classes": {
+    "struct": {
+     "signature": "(addr, descriptor, layout_type=NATIVE, /)",
+     "methods": {},
+     "attributes": []
+    }
+   }
+  },
+  "vfs": {
+   "platform": "",
+   "functions": {
+    "mount": "()",
+    "rom_ioctl": "(op, ...)",
+    "umount": "(mount_point)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "AbstractBlockDev": {
+     "signature": "(...)",
+     "methods": {
+      "ioctl": "(op, arg)",
+      "readblocks": "(block_num, buf, offset)",
+      "writeblocks": "(block_num, buf, offset)"
+     },
+     "attributes": []
+    },
+    "VfsFat": {
+     "signature": "(block_dev)",
+     "methods": {
+      "mkfs": "(block_dev)"
+     },
+     "attributes": []
+    },
+    "VfsLfs1": {
+     "signature": "(block_dev, readsize=32, progsize=32, lookahead=32)",
+     "methods": {
+      "mkfs": "(block_dev, readsize=32, progsize=32, lookahead=32)"
+     },
+     "attributes": []
+    },
+    "VfsLfs2": {
+     "signature": "(block_dev, readsize=32, progsize=32, lookahead=32, mtime=True)",
+     "methods": {
+      "mkfs": "(block_dev, readsize=32, progsize=32, lookahead=32)"
+     },
+     "attributes": []
+    },
+    "VfsPosix": {
+     "signature": "(root=None)",
+     "methods": {},
+     "attributes": []
+    },
+    "VfsRom": {
+     "signature": "(buffer)",
+     "methods": {
+      "chdir": "(path)",
+      "open": "(path, mode)",
+      "statvfs": "(path)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "weakref": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "finalize": {
+     "signature": "(object, callback, /, *args, **kwargs)",
+     "methods": {
+      "__call__": "()",
+      "alive": "",
+      "detach": "()",
+      "peek": "()"
+     },
+     "attributes": []
+    },
+    "ref": {
+     "signature": "(object [, callback], /)",
+     "methods": {
+      "__call__": "()"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "wipy": {
+   "platform": "",
+   "functions": {
+    "heartbeat": "([enable])"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "wm8960": {
+   "platform": "",
+   "functions": {},
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "WM8960": {
+     "signature": "(i2c, sample_rate, *, bits=16, swap=SWAP_NONE, route=ROUTE_PLAYBACK_RECORD, left_input=INPUT_MIC3, right_input=INPUT_MIC2, sysclk_source=SYSCLK_MCLK, mclk_freq=None, primary=False, adc_sync=SYNC_DAC, protocol=BUS_I2S, i2c_address=WM8960_I2C_ADDR)",
+     "methods": {
+      "alc_gain": "(target=-12, max_gain=30, min_gain=-17.25, noise_gate=-78)",
+      "alc_mode": "(channel, mode=ALC_MODE)",
+      "alc_time": "(attack=24, decay=192, hold=0)",
+      "deemphasis": "(active)",
+      "deinit": "()",
+      "disable_module": "(module)",
+      "enable_module": "(module)",
+      "expand_3d": "(level)",
+      "mono": "(active)",
+      "mute": "(module, mute, soft=True, ramp=wm8960.MUTE_FAST)",
+      "set_data_route": "(route)",
+      "set_left_input": "(input_source)",
+      "set_module": "(module, active)",
+      "set_right_input": "(input_source)",
+      "volume": "(module, volume_l=None, volume_r=None)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "zephyr": {
+   "platform": "",
+   "functions": {
+    "current_tid": "()",
+    "is_preempt_thread": "()",
+    "shell_exec": "(cmd_in)",
+    "thread_analyze": "(cpu)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {
+    "DiskAccess": {
+     "signature": "(disk_name)",
+     "methods": {
+      "ioctl": "(cmd, arg)",
+      "readblocks": "(block_num, buf, offset)",
+      "writeblocks": "(block_num, buf, offset)"
+     },
+     "attributes": []
+    },
+    "FlashArea": {
+     "signature": "(id, block_size)",
+     "methods": {
+      "ioctl": "(cmd, arg)",
+      "readblocks": "(block_num, buf, offset)",
+      "writeblocks": "(block_num, buf, offset)"
+     },
+     "attributes": []
+    }
+   }
+  },
+  "zlib": {
+   "platform": "",
+   "functions": {
+    "compress": "(data, wbits=15, /)",
+    "decompress": "(data, wbits=15, /)"
+   },
+   "data": [],
+   "exceptions": [],
+   "classes": {}
+  },
+  "zsensor": {
+   "platform": "",
+   "functions": {},
+   "data": [
+    "ACCEL_X",
+    "ACCEL_XYZ",
+    "ACCEL_Y",
+    "ACCEL_Z",
+    "ALTITUDE",
+    "ATTR_ALERT",
+    "ATTR_BATCH_DURATION",
+    "ATTR_CALIBRATION",
+    "ATTR_CALIB_TARGET",
+    "ATTR_CONFIGURATION",
+    "ATTR_FEATURE_MASK",
+    "ATTR_FF_DUR",
+    "ATTR_FULL_SCALE",
+    "ATTR_GAIN",
+    "ATTR_HYSTERESIS",
+    "ATTR_LOWER_THRESH",
+    "ATTR_OFFSET",
+    "ATTR_OVERSAMPLING",
+    "ATTR_RESOLUTION",
+    "ATTR_SAMPLING_FREQUENCY",
+    "ATTR_SLOPE_DUR",
+    "ATTR_SLOPE_TH",
+    "ATTR_UPPER_THRESH",
+    "DIE_TEMP",
+    "GYRO_X",
+    "GYRO_XYZ",
+    "GYRO_Y",
+    "GYRO_Z",
+    "HUMIDITY",
+    "LIGHT",
+    "MAGN_X",
+    "MAGN_Y",
+    "MAGN_Z",
+    "PRESS",
+    "PROX"
+   ],
+   "exceptions": [],
+   "classes": {
+    "Sensor": {
+     "signature": "(device_name)",
+     "methods": {
+      "attr_get_float": "(sensor_channel, channel_attribute)",
+      "attr_get_int": "(sensor_channel, channel_attribute)",
+      "attr_get_micros": "(sensor_channel, channel_attribute)",
+      "attr_get_millis": "(sensor_channel, channel_attribute)",
+      "attr_set": "(sensor_channel, channel_attribute, val1, [val2])",
+      "get_float": "(sensor_channel)",
+      "get_int": "(sensor_channel)",
+      "get_micros": "(sensor_channel)",
+      "get_millis": "(sensor_channel)",
+      "measure": "()"
+     },
+     "attributes": []
+    }
+   }
+  }
+ }
+}

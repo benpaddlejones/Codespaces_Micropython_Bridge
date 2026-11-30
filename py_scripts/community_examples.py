@@ -580,12 +580,13 @@ def example_irq_handler():
         events.append(f"IRQ on {pin}")
 
     button = Pin(14, Pin.IN, Pin.PULL_UP)
-    # Contract: Pin.irq() returns None.
+    # Contract (MicroPython docs): Pin.irq() returns a callback object.
     result = button.irq(handler=button_handler, trigger=Pin.IRQ_FALLING)
-    assert result is None, f"Pin.irq() must return None, got {result}"
+    assert result is not None and hasattr(result, "flags"), \
+        f"Pin.irq() must return a callback object, got {result}"
     # Clearing with None is also part of the public contract.
     cleared = button.irq(handler=None, trigger=Pin.IRQ_FALLING)
-    assert cleared is None, f"Pin.irq(handler=None) must return None, got {cleared}"
+    assert cleared is not None, "Pin.irq(handler=None) must also return the callback object"
 
     print("IRQ handler registered")
     print(f"Events captured: {len(events)}")

@@ -35,6 +35,7 @@ def _purge_launcher_modules():
 
 
 def _make_machine_stub():
+    """Build a minimal ``machine`` module with a no-op ``Pin`` class."""
     machine = types.ModuleType("machine")
 
     class Pin:
@@ -45,9 +46,11 @@ def _make_machine_stub():
         IRQ_RISING = 8
 
         def __init__(self, *args, **kwargs):
+            """Accept and ignore any Pin constructor arguments."""
             pass
 
         def irq(self, *args, **kwargs):
+            """Accept and ignore IRQ registration (no hardware under CPython)."""
             pass
 
     machine.Pin = Pin
@@ -58,6 +61,7 @@ class LauncherEnv:
     """A fresh, isolated launcher environment on a temp filesystem."""
 
     def __init__(self, tmp_path, localtime=True):
+        """Create stub modules, config and a temp script dir under ``tmp_path``."""
         self.tmp = str(tmp_path)
         self.script_dir = os.path.join(self.tmp, "py_scripts")
         self.lib_dir = os.path.join(self.tmp, "lib")
@@ -117,6 +121,7 @@ class LauncherEnv:
         self.tb = launcher_tb
 
     def write_script(self, code, name="v01"):
+        """Write a student script and evict any cached import of it."""
         path = os.path.join(self.script_dir, name + ".py")
         with open(path, "w") as f:
             f.write(code)
@@ -130,6 +135,7 @@ class LauncherEnv:
         self.launcher.run()
 
     def read_log(self):
+        """Return the crash log contents, or None if it does not exist."""
         try:
             with open(self.log_path) as f:
                 return f.read()
@@ -137,10 +143,12 @@ class LauncherEnv:
             return None
 
     def write_log(self, text):
+        """Overwrite the crash log with ``text``."""
         with open(self.log_path, "w") as f:
             f.write(text)
 
     def cleanup(self):
+        """Undo sys.modules / sys.path changes made by this environment."""
         _purge_launcher_modules()
         sys.modules.pop("v01", None)
         for name in self._script_names:
@@ -157,6 +165,7 @@ def make_env(tmp_path):
     created = []
 
     def factory(localtime=True):
+        """Create and track a LauncherEnv so it is cleaned up after the test."""
         env = LauncherEnv(tmp_path, localtime=localtime)
         created.append(env)
         return env

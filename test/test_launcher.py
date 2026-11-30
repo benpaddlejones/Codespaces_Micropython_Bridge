@@ -57,6 +57,7 @@ class TestErrorRouting:
         "code,title,fragment", ERROR_CASES, ids=[c[1] for c in ERROR_CASES]
     )
     def test_title_leads_output(self, make_env, capsys, code, title, fragment):
+        """Test that title leads output."""
         env = make_env()
         out = run_and_capture(env, capsys, code)
         first_line = out.splitlines()[0]
@@ -73,6 +74,7 @@ class TestErrorRouting:
     def test_real_error_message_is_prominent(
         self, make_env, capsys, code, title, fragment
     ):
+        """Test that real error message is prominent."""
         env = make_env()
         out = run_and_capture(env, capsys, code)
         first_line = out.splitlines()[0]
@@ -85,16 +87,19 @@ class TestErrorRouting:
         "code,title,fragment", ERROR_CASES, ids=[c[1] for c in ERROR_CASES]
     )
     def test_every_error_has_a_next_step(self, make_env, capsys, code, title, fragment):
+        """Test that every error has a next step."""
         env = make_env()
         out = run_and_capture(env, capsys, code)
         assert "Next step:" in out, "Students always need an actionable next step"
 
     def test_keyboard_interrupt_is_calm(self, env, capsys):
+        """Test that keyboard interrupt is calm."""
         out = run_and_capture(env, capsys, "raise KeyboardInterrupt('stop')")
         assert "KEYBOARD INTERRUPT" in out
         assert "Traceback" not in out, "Stopping a program is not an error"
 
     def test_unexpected_error_guidance_addresses_student(self, env, capsys):
+        """Test that unexpected error guidance addresses student."""
         out = run_and_capture(env, capsys, "raise Exception('odd')")
         assert "needs its own handler" not in out, (
             "Guidance must talk to the student, not the launcher maintainer"
@@ -108,6 +113,7 @@ class TestErrorRouting:
 
 class TestOutputStructure:
     def test_section_ordering(self, env, capsys):
+        """Test that section ordering."""
         out = run_and_capture(env, capsys, "x = 1\ny = 2\nprint(led)\n")
         positions = [
             out.index("NAME ERROR:"),
@@ -123,16 +129,19 @@ class TestOutputStructure:
         )
 
     def test_timestamp_is_human_readable(self, env, capsys):
+        """Test that timestamp is human readable."""
         out = run_and_capture(env, capsys, "print(led)")
         assert "Timestamp: 2026-07-05 02:30:15" in out
 
     def test_timestamp_without_rtc(self, make_env, capsys):
+        """Test that timestamp without rtc."""
         env = make_env(localtime=False)
         out = run_and_capture(env, capsys, "print(led)")
         assert "Timestamp: UNKNOWN-TIME" in out
         assert "Timestamp: (" not in out, "Never show a raw time tuple"
 
     def test_traceback_hides_launcher_plumbing(self, env, capsys):
+        """Test that traceback hides launcher plumbing."""
         out = run_and_capture(env, capsys, "print(led)")
         trace_section = out.split("--- Traceback ---", 1)[1]
         assert "lib/launcher" not in trace_section, (
@@ -141,6 +150,7 @@ class TestOutputStructure:
         assert "v01.py" in trace_section
 
     def test_import_error_lists_available_files(self, env, capsys):
+        """Test that import error lists available files."""
         env.write_script("print('helper')", name="my_helper")
         out = run_and_capture(env, capsys, "import not_a_real_module")
         assert "--- Available Files ---" in out
@@ -149,6 +159,7 @@ class TestOutputStructure:
         )
 
     def test_import_guidance_has_no_stale_line_reference(self, env, capsys):
+        """Test that import guidance has no stale line reference."""
         out = run_and_capture(env, capsys, "import not_a_real_module")
         assert "line 7" not in out
         assert "config.py" in out
@@ -161,20 +172,24 @@ class TestOutputStructure:
 
 class TestLocationAccuracy:
     def test_name_error_location(self, env, capsys):
+        """Test that name error location."""
         out = run_and_capture(env, capsys, "x = 1\ny = 2\nprint(led)\n")
         assert "v01.py:3" in out
 
     def test_syntax_error_location(self, env, capsys):
+        """Test that syntax error location."""
         out = run_and_capture(env, capsys, "x = 1\ndef broken(\n")
         loc_line = [l for l in out.splitlines() if l.startswith("Location:")][0]
         assert "v01.py" in loc_line
 
     def test_error_inside_helper_module(self, env, capsys):
+        """Test that error inside helper module."""
         env.write_script("def explode():\n    return 1 / 0\n", name="helper")
         out = run_and_capture(env, capsys, "import helper\nhelper.explode()\n")
         assert "helper.py:2" in out, "Location must point into the helper module"
 
     def test_errno_is_not_reported_as_line_number(self, env, capsys):
+        """Test that errno is not reported as line number."""
         out = run_and_capture(env, capsys, "raise OSError(5)")
         loc_lines = [l for l in out.splitlines() if l.startswith("Location:")]
         for line in loc_lines:
@@ -183,6 +198,7 @@ class TestLocationAccuracy:
             )
 
     def test_parse_location_ignores_oserror_int_args(self, env):
+        """Test that parse location ignores oserror int args."""
         try:
             raise OSError(5)
         except OSError as e:
@@ -190,11 +206,13 @@ class TestLocationAccuracy:
             assert self._parse(env, e) == (None, None)
 
     def test_parse_location_still_reads_int_for_other_errors(self, env):
+        """Test that parse location still reads int for other errors."""
         err = ValueError(42)
         assert self._parse(env, err) == (None, 42)
 
     @staticmethod
     def _parse(env, err):
+        """Parse a location from ``err`` using the env's traceback module."""
         return env.tb.parse_location_from_args(err)
 
 
@@ -205,11 +223,13 @@ class TestLocationAccuracy:
 
 class TestCodeContext:
     def test_error_line_is_marked(self, env, capsys):
+        """Test that error line is marked."""
         out = run_and_capture(env, capsys, "x = 1\ny = 2\nprint(led)\nz = 4\n")
         assert ">> 003: print(led)" in out
         assert "   002: y = 2" in out
 
     def test_context_window_respects_radius(self, env, capsys):
+        """Test that context window respects radius."""
         code = "\n".join("x{} = {}".format(i, i) for i in range(1, 10)) + "\nprint(led)\n"
         out = run_and_capture(env, capsys, code)
         # Error on line 10 with radius 2: lines 8-10 visible, line 5 not.
@@ -218,6 +238,7 @@ class TestCodeContext:
         assert "005:" not in out.split("--- Code Context", 1)[1].split("---", 1)[0]
 
     def test_unreadable_file_is_explained(self, env, capsys):
+        """Test that unreadable file is explained."""
         try:
             exec(compile("print(led)", "/nonexistent/ghost.py", "exec"), {})
         except NameError as e:
@@ -244,18 +265,22 @@ class TestErrnoTranslation:
         ],
     )
     def test_common_errnos_are_translated(self, make_env, capsys, errno, name, fragment):
+        """Test that common errnos are translated."""
         env = make_env()
         out = run_and_capture(env, capsys, "raise OSError({})".format(errno))
         assert "Errno {} ({})".format(errno, name) in out
         assert fragment in out
 
     def test_unknown_errno_has_no_hint(self, env):
+        """Test that unknown errno has no hint."""
         assert env.errors.get_errno_hint(OSError(9999)) is None
 
     def test_non_oserror_has_no_hint(self, env):
+        """Test that non oserror has no hint."""
         assert env.errors.get_errno_hint(ValueError(5)) is None
 
     def test_oserror_with_string_arg_has_no_hint(self, env):
+        """Test that oserror with string arg has no hint."""
         assert env.errors.get_errno_hint(OSError("custom message")) is None
 
 
@@ -274,6 +299,7 @@ RAW_TRACE = (
 
 class TestTracebackFiltering:
     def test_launcher_and_main_frames_removed(self, env):
+        """Test that launcher and main frames removed."""
         filtered = env.tb.filter_launcher_frames(RAW_TRACE)
         assert 'File "main.py"' not in filtered
         assert "lib/launcher" not in filtered
@@ -281,11 +307,13 @@ class TestTracebackFiltering:
         assert "NameError" in filtered
 
     def test_header_and_trailing_newline_preserved(self, env):
+        """Test that header and trailing newline preserved."""
         filtered = env.tb.filter_launcher_frames(RAW_TRACE)
         assert filtered.startswith("Traceback (most recent call last):")
         assert filtered.endswith("\n")
 
     def test_all_launcher_trace_returned_unchanged(self, env):
+        """Test that all launcher trace returned unchanged."""
         raw = (
             "Traceback (most recent call last):\n"
             '  File "main.py", line 18, in <module>\n'
@@ -297,6 +325,7 @@ class TestTracebackFiltering:
         )
 
     def test_source_echo_lines_of_skipped_frames_removed(self, env):
+        """Test that source echo lines of skipped frames removed."""
         raw = (
             "Traceback (most recent call last):\n"
             '  File "lib/launcher/__init__.py", line 52, in run\n'
@@ -310,6 +339,7 @@ class TestTracebackFiltering:
         assert "print(led)" in filtered
 
     def test_empty_input_is_safe(self, env):
+        """Test that empty input is safe."""
         assert env.tb.filter_launcher_frames("") == ""
         assert env.tb.filter_launcher_frames(None) is None
 
@@ -321,6 +351,7 @@ class TestTracebackFiltering:
 
 class TestCrashMailbox:
     def test_crash_is_logged(self, env, capsys):
+        """Test that crash is logged."""
         run_and_capture(env, capsys, "print(led)")
         log = env.read_log()
         assert log
@@ -329,12 +360,14 @@ class TestCrashMailbox:
         assert "Traceback" in log
 
     def test_log_keeps_full_unfiltered_traceback(self, env, capsys):
+        """Test that log keeps full unfiltered traceback."""
         run_and_capture(env, capsys, "print(led)")
         assert "launcher" in env.read_log(), (
             "The log is for forensics - it should keep the full traceback"
         )
 
     def test_first_crash_is_preserved_until_read(self, env, capsys):
+        """Test that first crash is preserved until read."""
         env.write_log("==== earlier ====\nType: OS ERROR\n")
         try:
             raise ValueError("later crash")
@@ -347,6 +380,7 @@ class TestCrashMailbox:
         )
 
     def test_replay_prints_and_clears(self, env, capsys):
+        """Test that replay prints and clears."""
         env.write_log("==== 2026-07-05 ====\nType: NAME ERROR\nSource: v01.py:3\n")
         env.logging.replay_and_clear_log()
         out = capsys.readouterr().out
@@ -356,16 +390,19 @@ class TestCrashMailbox:
         assert env.read_log() == "", "Mailbox must be re-armed after delivery"
 
     def test_replay_is_silent_with_no_log(self, env, capsys):
+        """Test that replay is silent with no log."""
         env.logging.replay_and_clear_log()
         assert capsys.readouterr().out == ""
 
     def test_replay_is_silent_with_empty_log(self, env, capsys):
+        """Test that replay is silent with empty log."""
         env.write_log("")
         env.logging.replay_and_clear_log()
         assert capsys.readouterr().out == ""
 
     def test_boot_crash_is_replayed_on_next_run(self, env, capsys):
         # Boot run (unattended): crashes and logs.
+        """Test that boot crash is replayed on next run."""
         run_and_capture(env, capsys, "print(led)")
         assert env.read_log()
         # Student fixes nothing yet, connects, and runs again.
@@ -376,6 +413,7 @@ class TestCrashMailbox:
         assert env.read_log() == ""
 
     def test_new_crash_can_be_logged_after_replay(self, env, capsys):
+        """Test that new crash can be logged after replay."""
         run_and_capture(env, capsys, "print(led)")  # boot crash -> logged
         run_and_capture(env, capsys, "print('ok')")  # replayed -> cleared
         run_and_capture(env, capsys, "print(1 / 0)")  # new crash
@@ -389,6 +427,7 @@ class TestCrashMailbox:
 
 class TestRerunBehavior:
     def test_rerun_executes_updated_student_code(self, env, capsys):
+        """Test that rerun executes updated student code."""
         out1 = run_and_capture(env, capsys, "print('version one')")
         out2 = run_and_capture(env, capsys, "print('version two')")
         assert "version one" in out1
@@ -399,6 +438,7 @@ class TestRerunBehavior:
 
 class TestCopiesInSync:
     def test_all_launcher_copies_match_canonical(self):
+        """Test that all launcher copies match canonical."""
         canonical = LAUNCHER_LIB + "/launcher"
         mirrors = [
             os.path.join(REPO_ROOT, "lib", "launcher"),
@@ -432,6 +472,7 @@ class TestCopiesInSync:
 
 class Scenario:
     def __init__(self, id, files, title, err_file, line, fragment=None, extra=()):
+        """Store one graded error scenario and its expected feedback."""
         self.id = id
         self.files = files  # {module_name: source}
         self.title = title
@@ -676,6 +717,7 @@ SCENARIO_IDS = [s.id for s in SCENARIOS]
 
 
 def run_scenario(make_env, capsys, scenario):
+    """Run ``scenario`` through the launcher and return captured stdout."""
     env = make_env()
     for name, code in scenario.files.items():
         env.write_script(code, name=name)
@@ -686,6 +728,7 @@ def run_scenario(make_env, capsys, scenario):
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=SCENARIO_IDS)
 class TestGradedScenarios:
     def test_error_type_is_reported(self, make_env, capsys, scenario):
+        """Test that error type is reported."""
         out = run_scenario(make_env, capsys, scenario)
         first_line = out.splitlines()[0]
         assert first_line.startswith(scenario.title), (
@@ -701,6 +744,7 @@ class TestGradedScenarios:
             )
 
     def test_error_line_is_reported(self, make_env, capsys, scenario):
+        """Test that error line is reported."""
         out = run_scenario(make_env, capsys, scenario)
         loc_lines = [l for l in out.splitlines() if l.startswith("Location:")]
         assert loc_lines, "Feedback must contain a Location line"
@@ -712,6 +756,7 @@ class TestGradedScenarios:
         )
 
     def test_error_line_is_marked_in_code_context(self, make_env, capsys, scenario):
+        """Test that error line is marked in code context."""
         out = run_scenario(make_env, capsys, scenario)
         marker = ">> {:03d}:".format(scenario.line)
         assert marker in out, (
@@ -721,6 +766,7 @@ class TestGradedScenarios:
         )
 
     def test_additional_feedback_is_present(self, make_env, capsys, scenario):
+        """Test that additional feedback is present."""
         out = run_scenario(make_env, capsys, scenario)
         assert "Next step:" in out
         for expected in scenario.extra:

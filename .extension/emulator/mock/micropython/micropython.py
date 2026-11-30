@@ -84,21 +84,34 @@ def stack_use() -> int:
     return 1984
 
 
-def heap_lock() -> None:
+_heap_lock_depth = 0
+
+
+def heap_lock() -> int:
+    """Lock the heap (nestable). The emulator only tracks the lock depth.
+
+    Returns:
+        int: The lock depth after locking.
     """
-    Lock the heap to prevent allocation.
-    """
-    pass
+    global _heap_lock_depth
+    _heap_lock_depth += 1
+    return _heap_lock_depth
 
 
 def heap_unlock() -> int:
-    """
-    Unlock the heap to allow allocation.
-    
+    """Unlock the heap (nestable).
+
     Returns:
-        The lock depth after unlocking.
+        int: The lock depth after unlocking (0 means unlocked).
     """
-    return 0
+    global _heap_lock_depth
+    _heap_lock_depth = max(0, _heap_lock_depth - 1)
+    return _heap_lock_depth
+
+
+def heap_locked() -> int:
+    """Return the current heap lock depth (0 means the heap is not locked)."""
+    return _heap_lock_depth
 
 
 def kbd_intr(chr: int) -> None:

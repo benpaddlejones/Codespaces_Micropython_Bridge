@@ -12,6 +12,8 @@ The stdout emission happens automatically - no reporter setup required.
 from __future__ import annotations
 
 import json
+import sys
+import threading
 import time as _time
 from dataclasses import dataclass, asdict
 from typing import Any, Callable, Dict, List, Optional
@@ -37,11 +39,25 @@ class PinState:
 
 
 _reporters: List[EventCallback] = []
+# Timer callbacks run on background threads, so event output is serialised:
+# each event is written as ONE string so lines from different threads cannot
+# be interleaved (the extension parses stdout line by line).
+_emit_lock = threading.Lock()
+# Called as observer(identifier, old_value, new_value) whenever a pin changes
+# value, whoever caused it (the script, a test, or the webview).
+_pin_observers: List[Callable[[str, int, int], None]] = []
+# Called with no arguments from reset() so peripherals can drop their state.
+_reset_hooks: List[Callable[[], None]] = []
 _pins: Dict[str, PinState] = {}
+# Levels applied to input pins from outside the script (the panel's buttons).
+# Remembered so a pin the script creates later still starts at that level.
+_external_inputs: Dict[str, int] = {}
 _adc_values: Dict[str, int] = {}
 _i2c_devices: Dict[int, List[int]] = {}  # bus_id -> list of addresses
 _i2c_responses: Dict[str, bytes] = {}  # "bus_addr_memaddr" -> response bytes
 _i2c_auto_respond: bool = True  # Auto-respond with device-present data
+# Bytes every I2C read returns while set (the panel's "read response" override).
+_i2c_read_override: Optional[bytes] = None
 
 # Performance optimization: throttle high-frequency pin updates
 _last_pin_emit: Dict[str, float] = {}
@@ -54,6 +70,18 @@ def set_reporter(callback: EventCallback) -> None:
         _reporters.append(callback)
 
 
+def add_pin_observer(callback: Callable[[str, int, int], None]) -> None:
+    """Register ``callback(identifier, old, new)`` for every pin value change."""
+    if callback not in _pin_observers:
+        _pin_observers.append(callback)
+
+
+def add_reset_hook(callback: Callable[[], None]) -> None:
+    """Register ``callback()`` to run whenever :func:`reset` is called."""
+    if callback not in _reset_hooks:
+        _reset_hooks.append(callback)
+
+
 def clear_reporters() -> None:
     """Remove all registered reporters."""
     _reporters.clear()
@@ -61,32 +89,61 @@ def clear_reporters() -> None:
 
 def reset() -> None:
     """Reset all state."""
-    global _i2c_auto_respond
+    global _i2c_auto_respond, _i2c_read_override
+    _i2c_read_override = None
     _pins.clear()
+    _external_inputs.clear()
     _adc_values.clear()
     _i2c_devices.clear()
     _i2c_responses.clear()
     _i2c_auto_respond = True
     _last_pin_emit.clear()
+    for hook in list(_reset_hooks):
+        hook()
     _emit({"type": "reset"})
 
 
-def register_pin(identifier: str, mode: str, initial: Optional[int] = None) -> None:
+def register_pin(
+    identifier: str,
+    mode: str,
+    initial: Optional[int] = None,
+    pull: Optional[str] = None,
+) -> None:
     """Register a pin in the state table and emit a pin_register event.
 
     Args:
         identifier: Pin name/number string (e.g., "25", "LED").
         mode: Mode string ("IN" or "OUT").
         initial: Optional initial value (0 or 1).
+        pull: Pull resistor, ``"UP"`` or ``"DOWN"``, or None. The panel uses
+            it to decide which level a pressed button produces.
     """
     value = 1 if initial else 0
     _pins[identifier] = PinState(identifier=identifier, mode=mode, value=value)
-    _emit({
+    event = {
         "type": "pin_register",
         "pin": identifier,
         "mode": mode,
         "value": value,
-    })
+    }
+    if pull is not None:
+        event["pull"] = pull
+    _emit(event)
+
+
+def set_external_input(identifier: str, value: int) -> None:
+    """Remember the level an outside source (a panel button) holds a pin at.
+
+    Args:
+        identifier: Pin name/number string.
+        value: 0 or 1.
+    """
+    _external_inputs[identifier] = 1 if value else 0
+
+
+def get_external_input(identifier: str) -> Optional[int]:
+    """Return the level set with :func:`set_external_input`, or None."""
+    return _external_inputs.get(identifier)
 
 
 def update_pin(identifier: str, value: int, mode: Optional[str] = None) -> None:
@@ -99,10 +156,18 @@ def update_pin(identifier: str, value: int, mode: Optional[str] = None) -> None:
     if state is None:
         state = PinState(identifier=identifier, mode=mode or "OUT", value=value)
         _pins[identifier] = state
+        old_value = 0
     else:
+        old_value = state.value
         if mode is not None:
             state.mode = mode
         state.value = value
+
+    # Tell observers (pin interrupts) before throttling: the value changed
+    # whether or not the webview is sent an update for it.
+    if old_value != value:
+        for observer in list(_pin_observers):
+            observer(identifier, old_value, value)
 
     # Throttle pin updates to avoid flooding the webview
     now = _time.time() * 1000  # ms
@@ -213,8 +278,10 @@ def get_i2c_response(
     - Other registers return 0x00
     """
     key = f"{bus_id}_{addr}_{memaddr}" if memaddr is not None else f"{bus_id}_{addr}"
-    response = _i2c_responses.get(key)
-    
+    response = _i2c_read_override
+    if response is None:
+        response = _i2c_responses.get(key)
+
     if response is None and _i2c_auto_respond:
         # Generate sensible auto-response data
         if memaddr == 0x75 or memaddr == 0x00:  # Common WHO_AM_I registers
@@ -234,6 +301,27 @@ def get_i2c_response(
     if len(response) < nbytes:
         response = response + b'\x00' * (nbytes - len(response))
     return response[:nbytes]
+
+
+def set_i2c_read_override(data: bytes) -> None:
+    """Make every I2C read return ``data`` (padded/truncated to the read size).
+
+    This is the panel's "read response" control. It takes precedence over
+    responses configured per device with :func:`set_i2c_response`.
+
+    Args:
+        data: The bytes reads should return.
+    """
+    global _i2c_read_override
+    _i2c_read_override = bytes(data)
+    _emit({"type": "i2c_read_override", "data": _i2c_read_override.hex()})
+
+
+def clear_i2c_read_override() -> None:
+    """Remove the override set by :func:`set_i2c_read_override`."""
+    global _i2c_read_override
+    _i2c_read_override = None
+    _emit({"type": "i2c_read_override", "data": None})
 
 
 def set_i2c_response(
@@ -334,8 +422,12 @@ def _emit(event: Dict[str, Any]) -> None:
     This ALWAYS prints to stdout with the __EMU__ prefix so the VS Code
     extension can receive events. Reporters are optional for testing.
     """
-    # Always print to stdout for VS Code extension
-    print(f"{EVENT_PREFIX}{json.dumps(event)}", flush=True)
+    # Always print to stdout for VS Code extension (one write, under a lock,
+    # so concurrent timer-thread events never interleave mid-line).
+    line = f"{EVENT_PREFIX}{json.dumps(event)}\n"
+    with _emit_lock:
+        sys.stdout.write(line)
+        sys.stdout.flush()
     
     # Also call any registered reporters (for testing)
     for reporter in list(_reporters):

@@ -141,6 +141,34 @@ Add/update the entry in `AUDIT_REPORT.md`.
 | `gmtime([secs])`             | UTC time tuple               |
 | `mktime(tuple)`              | Tuple to timestamp           |
 
+### Added for MicroPython v1.24 - v1.29
+
+| Item | Since | Notes |
+| --- | --- | --- |
+| `Timer(id, **kwargs)`, `Timer.init(hard=)` | docs | Constructor forwards keyword args to `init()`; `id` is positional-only |
+| `UART.irq()` + `IRQ_RX/RXIDLE/TXIDLE/BREAK` | 1.24 | Fires from the loopback path and `sendbreak()`; returns an object with `flags()` |
+| `network.ipconfig()` (`dns`, `prefer`), `network.PPP` | 1.24 | `PPP` is a state-only stub |
+| `WLAN.IF_STA/IF_AP`, `network.STAT_CONNECT_FAIL` | 1.25 | `STA_IF`/`AP_IF` still work |
+| `I2C()`/`SPI()` with no id, `I2C(timeout=)`, `I2C.deinit()` | 1.25 / 1.29 | Default bus id is 0 |
+| `sys.implementation._build` | 1.25 | Set from `--board` / `MOCK_BOARD` (e.g. `RPI_PICO_W`) |
+| `vfs.mount()` with no arguments | 1.25 | Lists `(fsobj, mount_point)` |
+| `machine.I2CTarget` | 1.26 | Drive from tests with `_controller_write()` / `_controller_read()` |
+| `machine.Counter`, `machine.Encoder` | 1.26 | esp32/mimxrt only on real boards; drive with `_count()` |
+| `machine.mem_backup()` | 1.29 | One 8-word region; `-1` returns all regions |
+| `rp2.DMATimer` | 1.29 | Four timers, `freq = sysclk * X / Y` |
+| `WDT(id, timeout)` | docs | Previously `WDT(timeout)`; use `timeout=` by keyword |
+
+| `machine.DAC`, `I2S`, `SDCard`, `USBDevice` | docs | RAM-backed / recording implementations |
+| `network.AbstractNIC`, `LAN`, `WIZNET5K`, WLAN constants, CSI methods | docs | `WLAN`, `LAN`, `PPP` and `WIZNET5K` share the base class; `WLAN.connect(ssid, key, *, bssid)` |
+| `rp2.asm_pio` / `asm_pio_encode` / `PIOASMError` | docs | A real two-pass PIO assembler (verified against the documented `set(0, 1)` = 57345 and datasheet encodings); programs are not executed |
+| `rp2.PIO`, `StateMachine.init`, `rp2.DMA` | docs | 32-word instruction memory with `ENOMEM`; DMA copies between buffers, packs/unpacks the CTRL register |
+| `btree`, `cryptolib`, `espnow`, `aioespnow`, `esp32`, `bluetooth` | docs | In-memory implementations (AES is real and tested against NIST vectors) |
+| `binascii.crc32`, `zlib.compress`, `socket` stream methods, `io.IOBase`, `asyncio.Loop/Stream/wait_for_ms`, `vfs.Vfs*`, `os.mount`, `sys.atexit`, `platform.processor`, `micropython.heap_locked` | 1.24-1.29 | See the code |
+
+Not emulated because the 1.29 docs don't document them: `UART.readinto1` and the WPA3 `SEC_*` WLAN constants.
+
+**Mocks are supersets.** A mock installed under a stdlib name (`re`, `json`, `io`, `zlib`, `collections` ...) receives every attribute it lacks from the real module (`_fill_from_shadowed` in `runner.py`), because stdlib modules such as `gzip`, `email` and `urllib` need them.
+
 ### rp2.py - RP2040 Specific
 
 | Item               | Type      | Notes                  |
@@ -168,6 +196,74 @@ Add/update the entry in `AUDIT_REPORT.md`.
 | `heap_unlock()`                       | Unlock heap              |
 | `kbd_intr(chr)`                       | Keyboard interrupt char  |
 | `schedule(func, arg)`                 | Schedule function        |
+
+## Timers and interrupts
+
+`machine.Timer` callbacks run on background threads and `Pin.irq()` handlers
+run when a pin changes value (from the script, a Timer callback, or
+`state.update_pin()`, which is how a test or the webview simulates an input).
+All handlers go through `machine._dispatch`, so they never overlap and are held
+back (one per source) while `machine.disable_irq()` is in effect.
+
+Differences from hardware: a level trigger fires when the pin *enters* the level
+rather than continuously, hard and soft interrupts are treated the same, and
+timing is as accurate as Python threads allow (a few milliseconds).
+
+A run normally ends when the script ends. The VS Code panel (and
+`--wait-for-timers` / `EMULATOR_WAIT_FOR_TIMERS=1`) keeps it alive while a Timer
+is active, like a board running a timer after `main.py` finishes.
+
+## Driving inputs from the panel
+
+The emulator panel's **Digital Inputs** section lists every pin the script
+configures as an input. **Hold** presses the button while the mouse (or Space /
+Enter) is down; **Latch** keeps it pressed. The pull resistor decides the level:
+a pull-up input idles at 1 and reads 0 while pressed; a pull-down or floating
+input idles at 0 and reads 1 while pressed.
+
+How it works: the webview posts `pin_input`, the extension validates it and
+writes `__EMU_IN__{"type":"pin_input","pin":"14","value":0}` to the emulator's
+stdin, and `runner.apply_command` holds the pin at that level. The change goes
+through `state.update_pin`, so `pin.value()` and `Pin.irq()` handlers see it.
+Pins the script drives as outputs ignore it. The level is remembered, so a pin
+created after the click starts there.
+
+The reader only runs when `EMULATOR_STDIN_COMMANDS=1` (the extension sets it),
+so scripts that call `input()` in a plain run are unaffected. To simulate an
+input from a test, call `runner.apply_command({...})` or
+`state.update_pin("14", 0, "IN")`.
+
+The panel's **ADC override** and **I2C read response** controls use the same
+channel:
+
+| Message | Effect in the script |
+| --- | --- |
+| `adc_set_value` `{pin, value 0-65535}` | `ADC` reads of that GPIO return `value` instead of noise. `ADC(0)`-`ADC(3)` are the rp2 channel numbers for GP26-GP29, so one override reaches `ADC(Pin(26))`, `ADC(26)` and `ADC(0)`. |
+| `adc_clear_override` `{pin}` | Back to noise. |
+| `i2c_read_response` `{data: [0-255, ...]}` (1-256 bytes) | Every I2C read returns these bytes (padded with zeros or truncated to the read size). It wins over `state.set_i2c_response()`. |
+| `i2c_clear_response` | Back to the per-device and automatic responses. |
+
+Overrides persist in the panel across runs, so the extension remembers them and
+passes them to each new process in `EMULATOR_INITIAL_COMMANDS` (a JSON list of
+the same command objects). They are applied before the script starts, so the
+first read already sees them; sending them over stdin would race the script.
+Invalid commands are refused (and reported on stderr when they come from
+`EMULATOR_INITIAL_COMMANDS`).
+
+## Completeness against the official docs
+
+`test/test_api_completeness.py` fails if a documented MicroPython 1.29 API is
+missing from the mock and not explained in `test/api_allowlist.json`:
+
+```bash
+python3 .extension/emulator/mock/runner.py test/test_api_completeness.py
+API_STRICT=1 python3 .extension/emulator/mock/runner.py test/test_api_completeness.py   # list remaining TODOs
+```
+
+When you implement something from the allowlist, delete its entry (the test
+reports stale entries). It checks that names exist and that keyword-only
+parameters from the documented signature are accepted; it does not check
+behaviour.
 
 ## Testing Changes
 
@@ -238,8 +334,8 @@ Track MicroPython version compatibility in the module docstrings:
 ```python
 """MicroPython machine module emulator.
 
-Compatible with: MicroPython v1.20+ (RP2040)
-Last API audit: December 2025
+Compatible with: MicroPython v1.29 (RP2040/RP2350)
+Last API audit: November 2026
 """
 ```
 

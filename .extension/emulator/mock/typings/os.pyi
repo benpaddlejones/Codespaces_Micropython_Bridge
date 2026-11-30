@@ -82,3 +82,14 @@ class VfsLfs2:
         lookahead: int = ...,
     ) -> None: ...
     def mkfs(self, block_dev: object) -> None: ...
+
+
+from vfs import VfsFat as VfsFat, VfsLfs1 as VfsLfs1, VfsLfs2 as VfsLfs2, VfsPosix as VfsPosix
+
+def umount(mount_point: str) -> None:
+    """Unmount a filesystem (deprecated alias of vfs.umount)."""
+    ...
+
+def dupterm_notify(obj_in: object, /) -> None:
+    """Notify the REPL that ``obj_in`` has data ready."""
+    ...

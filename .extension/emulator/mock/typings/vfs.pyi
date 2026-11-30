@@ -1,0 +1,29 @@
+"""Type stubs for MicroPython vfs module (generated from the emulator mock)."""
+from typing import Any, Callable, Optional, Union
+
+def mount(fsobj: Any = ..., mount_point: Optional[str] = ..., *, readonly: bool = ...) -> Optional[List[Tuple[Any, str]]]: ...
+
+def rom_ioctl(op: int, *args) -> Any: ...
+
+def umount(mount_point: str) -> None: ...
+
+class VfsFat(_VfsBase):
+    """Stub FAT filesystem backed by an arbitrary block device."""
+    ...
+
+class VfsLfs1(_VfsBase):
+    """Stub LittleFS v1 filesystem backed by an arbitrary block device."""
+    def __init__(self, block_device: Any, readsize: int = ..., progsize: int = ..., lookahead: int = ...) -> None: ...
+
+class VfsLfs2(_VfsBase):
+    """Stub LittleFS v2 filesystem backed by an arbitrary block device."""
+    def __init__(self, block_device: Any, readsize: int = ..., progsize: int = ..., lookahead: int = ..., mtime: bool = ...) -> None: ...
+
+class VfsPosix(_VfsBase):
+    """Filesystem object that accesses the host POSIX filesystem."""
+    def __init__(self, root: Any = ...) -> None: ...
+
+class VfsRom(_VfsBase):
+    """Read-only ROMFS filesystem (validates the image header only)."""
+    def __init__(self, buffer: Any) -> None: ...
+    def open(self, path: str, mode: str = ...) -> Any: ...

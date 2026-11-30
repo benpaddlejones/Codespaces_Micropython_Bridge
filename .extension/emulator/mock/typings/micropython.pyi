@@ -40,3 +40,8 @@ def kbd_intr(chr: int) -> None:
 def schedule(func: Callable[..., Any], arg: Any) -> None:
     """Schedule a function to be run from main thread."""
     ...
+
+
+def heap_locked() -> int:
+    """Return the heap lock depth (0 when unlocked)."""
+    ...

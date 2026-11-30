@@ -725,71 +725,52 @@ def test_log_exception():
         config.LOG_FILE = original_log
 
 
-def test_open_log_file_rotates_at_threshold():
-    """open_log_file truncates the log file when it exceeds MAX_LOG_BYTES."""
+def test_open_log_file_preserves_existing_crash():
+    """open_log_file returns None and leaves an unread crash log untouched.
+
+    The log is a one-slot crash mailbox: the first crash is kept until it is
+    replayed, so a later crash must not overwrite or append to it.
+    """
     from lib.launcher.logging import open_log_file
     import config as cfg
 
-    log_path = _tmp_path("_tmp_log_rotate.txt")
+    log_path = _tmp_path("_tmp_log_keep.txt")
     saved_log = cfg.LOG_FILE
-    saved_max = cfg.MAX_LOG_BYTES
     cfg.LOG_FILE = log_path
-    cfg.MAX_LOG_BYTES = 50
     try:
         with open(log_path, "w") as fh:
             fh.write("X" * 200)
-        assert os.path.getsize(log_path) >= cfg.MAX_LOG_BYTES, \
-            "Pre-existing log should exceed MAX_LOG_BYTES"
-
-        handle = open_log_file()
-        try:
-            assert handle is not None, "open_log_file should return a handle"
-        finally:
-            handle.close()
-
-        size_after = os.path.getsize(log_path)
-        assert size_after == 0, \
-            "Log should be truncated after rotation, got {} bytes".format(size_after)
-        print("  Log rotated (truncated) at threshold")
+        assert open_log_file() is None, "Existing crash must not be reopened"
+        with open(log_path) as fh:
+            assert fh.read() == "X" * 200, "Existing crash must be preserved"
+        print("  Unread crash log preserved")
     finally:
         cfg.LOG_FILE = saved_log
-        cfg.MAX_LOG_BYTES = saved_max
         try:
             os.remove(log_path)
         except OSError:
             pass
 
 
-def test_open_log_file_append_below_threshold():
-    """open_log_file appends to an existing log below MAX_LOG_BYTES."""
+def test_open_log_file_empty_log_is_reusable():
+    """open_log_file returns a writable handle for an empty (replayed) log."""
     from lib.launcher.logging import open_log_file
     import config as cfg
 
-    log_path = _tmp_path("_tmp_log_append.txt")
+    log_path = _tmp_path("_tmp_log_empty.txt")
     saved_log = cfg.LOG_FILE
-    saved_max = cfg.MAX_LOG_BYTES
     cfg.LOG_FILE = log_path
-    cfg.MAX_LOG_BYTES = 10000
     try:
-        with open(log_path, "w") as fh:
-            fh.write("first entry\n")
-
+        open(log_path, "w").close()
         handle = open_log_file()
-        try:
-            handle.write("second entry\n")
-        finally:
-            handle.close()
-
-        with open(log_path, "r") as fh:
-            content = fh.read()
-        assert "first entry" in content, \
-            "Existing log content should be preserved, got: {}".format(content)
-        assert "second entry" in content, \
-            "New content should be appended, got: {}".format(content)
-        print("  Log appended below threshold")
+        assert handle is not None, "Empty log should be writable again"
+        handle.write("new crash\n")
+        handle.close()
+        with open(log_path) as fh:
+            assert fh.read() == "new crash\n"
+        print("  Empty log reusable after replay")
     finally:
         cfg.LOG_FILE = saved_log
-        cfg.MAX_LOG_BYTES = saved_max
         try:
             os.remove(log_path)
         except OSError:
@@ -983,66 +964,21 @@ def _tmp_path(suffix):
 # handler MODULE — additional edge tests
 # -----------------------------------------------------------------------------
 
-def test_handler_reconcile_location_prefers_parsed_when_args_missing():
-    """_reconcile_location uses the parsed frame when args lack info."""
-    from lib.launcher.handler import _reconcile_location
-
-    filename, line_no = _reconcile_location(
-        "RUNTIME ERROR", None, None, [("foo.py", 7)]
-    )
-    assert filename == "foo.py", "Expected foo.py, got {}".format(filename)
-    assert line_no == 7, "Expected line 7, got {}".format(line_no)
-    print("  Parsed frame used when args are empty")
-
-
-def test_handler_reconcile_location_ignores_launcher_frame():
-    """_reconcile_location keeps args location when parsed points to launcher."""
-    from lib.launcher.handler import _reconcile_location
-    from lib.launcher import traceback as tb
-
-    saved = tb.LAUNCHER_FILENAME
-    tb.set_launcher_filename("launcher.py")
-    try:
-        filename, line_no = _reconcile_location(
-            "RUNTIME ERROR", "user.py", 5, [("launcher.py", 99)]
-        )
-    finally:
-        tb.LAUNCHER_FILENAME = saved
-
-    assert filename == "user.py", \
-        "Expected user.py preserved, got {}".format(filename)
-    assert line_no == 5, "Expected line 5 preserved, got {}".format(line_no)
-    print("  Launcher frame ignored; args preserved")
-
-
-def test_handler_reconcile_location_syntax_error_prefers_parsed():
-    """_reconcile_location prefers the parsed frame for SYNTAX ERROR."""
-    from lib.launcher.handler import _reconcile_location
-
-    filename, line_no = _reconcile_location(
-        "SYNTAX ERROR", "other.py", 1, [("script.py", 10)]
-    )
-    assert filename == "script.py", \
-        "Expected script.py, got {}".format(filename)
-    assert line_no == 10, "Expected line 10, got {}".format(line_no)
-    print("  SYNTAX ERROR prefers parsed frame")
-
-
-def test_handler_format_timestamp_without_localtime():
-    """_format_timestamp returns the 'unknown' sentinel when localtime is gone."""
-    from lib.launcher import handler as handler_mod
+def test_logging_format_timestamp_without_localtime():
+    """format_timestamp returns the 'UNKNOWN-TIME' sentinel without localtime."""
+    from lib.launcher import logging as log_mod
     import utime
 
     saved = utime.localtime
     try:
         del utime.localtime
-        stamp = handler_mod._format_timestamp()
+        stamp = log_mod.format_timestamp()
     finally:
         utime.localtime = saved
 
-    assert stamp == "unknown", \
-        "Expected 'unknown' sentinel, got {!r}".format(stamp)
-    print("  Timestamp falls back to 'unknown'")
+    assert stamp == "UNKNOWN-TIME", \
+        "Expected 'UNKNOWN-TIME' sentinel, got {!r}".format(stamp)
+    print("  Timestamp falls back to 'UNKNOWN-TIME'")
 
 
 def test_handle_exception_import_error_lists_files():
@@ -2178,8 +2114,8 @@ def test_micropython_version_sentinel():
         "MICROPYTHON_VERSION should be a 3-tuple, got {!r}".format(ver)
     assert all(isinstance(p, int) for p in ver), \
         "MICROPYTHON_VERSION parts should all be ints"
-    assert ver >= (1, 23, 0), \
-        "Mock targets v1.23.0+, got {}".format(ver)
+    assert ver >= (1, 29, 0), \
+        "Mock targets v1.29.0+, got {}".format(ver)
     assert getattr(micropython, "__version__", None) == ver, \
         "__version__ should match MICROPYTHON_VERSION"
     print("  micropython.MICROPYTHON_VERSION = {}".format(ver))
@@ -2242,6 +2178,21 @@ _MICROPYTHON_API_BASELINE = (
                     "gather", "Event", "Lock", "Queue", "ThreadSafeFlag",
                     "StreamReader", "StreamWriter"),
     }),
+    ((1, 24, 0), {
+        # network.ipconfig() global function and network.PPP.
+        "network": ("ipconfig", "PPP"),
+    }),
+    ((1, 25, 0), {
+        "network": ("STAT_CONNECT_FAIL",),
+        "vfs": ("mount",),
+    }),
+    ((1, 26, 0), {
+        "machine": ("I2CTarget", "Counter", "Encoder"),
+    }),
+    ((1, 29, 0), {
+        "machine": ("mem_backup",),
+        "rp2": ("DMATimer",),
+    }),
 )
 
 
@@ -2288,6 +2239,25 @@ def test_mock_matches_pinned_micropython_baseline():
         import micropython as _mp
         if not hasattr(_mp, "RingIO"):
             missing.append("micropython.RingIO (required for v1.23)")
+    if target >= (1, 24, 0):
+        import machine as _machine
+        for name in ("IRQ_RX", "IRQ_RXIDLE", "IRQ_TXIDLE", "IRQ_BREAK"):
+            if not hasattr(_machine.UART, name):
+                missing.append("machine.UART.{} (required for v1.24)".format(name))
+        if not callable(getattr(_machine.UART, "irq", None)):
+            missing.append("machine.UART.irq (required for v1.24)")
+    if target >= (1, 25, 0):
+        import network as _net25
+        import sys as _sys25
+        for name in ("IF_STA", "IF_AP"):
+            if not hasattr(_net25.WLAN, name):
+                missing.append("network.WLAN.{} (required for v1.25)".format(name))
+        if not hasattr(_sys25.implementation, "_build"):
+            missing.append("sys.implementation._build (required for v1.25)")
+    if target >= (1, 29, 0):
+        import machine as _machine29
+        if not callable(getattr(_machine29.I2C, "deinit", None)):
+            missing.append("machine.I2C.deinit (required for v1.29)")
 
     assert not missing, (
         "Mock is missing surface required for MicroPython v{}:\n  {}".format(
@@ -2475,6 +2445,346 @@ def test_utime_strftime_formats_tuple():
 
 
 # =============================================================================
+# MicroPython v1.24 - v1.29 API ADDITIONS
+# =============================================================================
+
+def test_timer_constructor_kwargs_and_hard():
+    """Timer(-1, period=..., callback=...) initialises; hard= is accepted."""
+    import machine
+    ticks = []
+    t = machine.Timer(-1, mode=machine.Timer.PERIODIC, period=100,
+                      callback=lambda tm: ticks.append(tm))
+    assert t._active and t._period == 100 and t._hard is False
+    t.init(freq=5, callback=lambda tm: None, hard=True)
+    assert t._hard is True and t._freq == 5
+    bare = machine.Timer()
+    assert bare._active is False, "No kwargs: constructor must not start it"
+    try:
+        machine.Timer(id=1)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("id must be positional-only (docs)")
+    print("  Timer constructor kwargs and hard= work")
+
+
+def test_uart_irq_rx_txidle_and_break():
+    """UART.irq fires for the triggers asked for, with flags(), never re-entrantly."""
+    import machine
+    uart = machine.UART(0)
+    seen = []
+    irq = uart.irq(lambda u: seen.append(irq.flags()),
+                   trigger=machine.UART.IRQ_RXIDLE | machine.UART.IRQ_TXIDLE)
+    uart.write(b"hi")
+    assert machine.UART.IRQ_TXIDLE in seen, seen
+    assert machine.UART.IRQ_RXIDLE in seen, seen
+    assert machine.UART.IRQ_RX not in seen, "IRQ_RX was not in the trigger"
+    seen.clear()
+    uart.sendbreak()
+    assert seen == [], "IRQ_BREAK was not in the trigger"
+    uart.irq(None)
+    uart.write(b"x")
+    assert seen == [], "handler=None must disable the irq"
+
+    calls = []
+
+    def echo(u):
+        """Write from inside the handler to prove it is not re-entered."""
+        calls.append(1)
+        u.write(b"again")  # would recurse forever without re-entrancy guard
+
+    uart.irq(echo, trigger=machine.UART.IRQ_TXIDLE)
+    uart.write(b"go")
+    assert len(calls) == 1, "handler re-entered {} times".format(len(calls))
+    print("  UART.irq triggers, flags() and re-entrancy guard work")
+
+
+def test_i2c_spi_wdt_signature_updates():
+    """I2C()/SPI() id is optional, I2C.deinit exists, WDT takes (id, timeout)."""
+    import machine
+    i2c = machine.I2C(scl=machine.Pin(5), sda=machine.Pin(4), freq=100000, timeout=1000)
+    assert i2c._id == 0 and i2c._timeout == 1000
+    i2c.deinit()
+    assert machine.SPI()._id == 0
+    soft = machine.SoftI2C(machine.Pin(5), machine.Pin(4), timeout=2000)
+    assert soft._timeout == 2000
+    wdt = machine.WDT(id=0, timeout=3000)
+    assert wdt._id == 0 and wdt._timeout == 3000
+    assert machine.WDT("IWDG", 1000)._id == "IWDG", "any object is a valid id"
+    print("  I2C/SPI optional id, I2C.deinit and WDT(id, timeout) work")
+
+
+def test_i2c_target_mem_mode():
+    """I2CTarget with mem: address select, write, read, memaddr, IRQs, scan."""
+    import machine
+    mem = bytearray(8)
+    target = machine.I2CTarget(addr=0x42, mem=bytearray(mem), mem_addrsize=8)
+    events = []
+    irq = target.irq(lambda t: events.append(irq.flags()),
+                     trigger=machine.I2CTarget.IRQ_END_WRITE
+                     | machine.I2CTarget.IRQ_END_READ)
+    assert 0x42 in machine.I2C(0).scan(), "target address must be scannable"
+
+    target._controller_write(bytes([2]))  # only selects memory address 2
+    assert target.memaddr == 2
+    assert events == [], "address-only write must not raise IRQ_END_WRITE"
+    target._controller_write(bytes([2, 0xAA, 0xBB]))
+    assert target._mem[2:4] == bytearray([0xAA, 0xBB])
+    assert target.memaddr == 4
+    assert events == [machine.I2CTarget.IRQ_END_WRITE]
+    target._controller_write(bytes([2]))
+    assert target._controller_read(2) == bytes([0xAA, 0xBB])
+    assert events[-1] == machine.I2CTarget.IRQ_END_READ
+    target.deinit()
+    print("  I2CTarget memory mode, memaddr and IRQs work")
+
+
+def test_i2c_target_stream_mode_and_validation():
+    """I2CTarget without mem uses readinto/write; bad arguments are rejected."""
+    import machine
+    target = machine.I2CTarget(0, 0x50)
+    target._controller_write(b"abc")
+    buf = bytearray(8)
+    assert target.readinto(buf) == 3 and buf[:3] == b"abc"
+    assert target.write(b"xy") == 2
+    assert target._controller_read(3) == b"xy\xff", "pads with 0xFF when empty"
+    for kwargs in ({"addr": None}, {"addr": 1, "addrsize": 9},
+                   {"addr": 1, "mem_addrsize": 12},
+                   {"addr": 1, "mem": bytes(4)}):
+        try:
+            machine.I2CTarget(0, **kwargs)
+        except ValueError:
+            continue
+        raise AssertionError("expected ValueError for {}".format(kwargs))
+    print("  I2CTarget stream mode and argument validation work")
+
+
+def test_counter_and_encoder():
+    """Counter/Encoder are per-id singletons with value(), rollover and match IRQs."""
+    import machine
+    c = machine.Counter(0, machine.Pin(4), max=3)
+    assert machine.Counter(0) is c, "Counter must be a singleton per id"
+    flags = []
+    irq = c.irq(lambda x: flags.append(irq.flags()),
+                trigger=machine.Counter.IRQ_ROLL_OVER | machine.Counter.IRQ_MATCH)
+    c._match = 2
+    c._count(5)  # 1,2(match),3,wrap->0 (roll over),1
+    assert flags == [machine.Counter.IRQ_MATCH, machine.Counter.IRQ_ROLL_OVER], flags
+    assert c.value(0) == 1, "value(0) returns the count before the reset"
+    assert c.value() == 0
+
+    e = machine.Encoder(0, machine.Pin(6), machine.Pin(7), phases=4, max=10)
+    assert e is not c and machine.Encoder(0) is e
+    e._count(-1)
+    assert e.value() == 10, "counting down from min wraps to max"
+    print("  Counter/Encoder singletons, value(), IRQs work")
+
+
+def test_mem_backup():
+    """mem_backup() returns a persistent writable memoryview; -1 lists regions."""
+    import machine
+    region = machine.mem_backup()
+    assert isinstance(region, memoryview) and not region.readonly
+    region[0] = 0xDEADBEEF
+    assert machine.mem_backup(0)[0] == 0xDEADBEEF
+    assert machine.mem_backup(-1) == (region,) or len(machine.mem_backup(-1)) >= 1
+    try:
+        machine.mem_backup(99)
+    except IndexError:
+        pass
+    else:
+        raise AssertionError("unknown region must raise IndexError")
+    print("  mem_backup regions work")
+
+
+def test_network_ipconfig_ppp_and_constants():
+    """network.ipconfig, WLAN.IF_*, STAT_CONNECT_FAIL and PPP match the docs."""
+    import network
+    assert network.WLAN.IF_STA == network.STA_IF
+    assert network.WLAN.IF_AP == network.AP_IF
+    assert network.ipconfig("prefer") == 4
+    network.ipconfig(prefer=6, dns="1.1.1.1")
+    assert network.ipconfig("prefer") == 6 and network.ipconfig("dns") == "1.1.1.1"
+    try:
+        network.ipconfig(prefer=5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("prefer must be 4 or 6")
+    try:
+        network.ipconfig("nope")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown ipconfig parameter must raise")
+    network.ipconfig(prefer=4, dns="0.0.0.0")
+
+    import machine
+    uart = machine.UART(1)
+    ppp = network.PPP(uart)
+    assert not ppp.isconnected()
+    ppp.connect(security=network.PPP.SEC_PAP, user="u", key="k")
+    assert ppp.isconnected() and ppp.config("stream") is uart
+    ppp.disconnect()
+    assert not ppp.isconnected()
+    assert len({network.PPP.SEC_NONE, network.PPP.SEC_PAP, network.PPP.SEC_CHAP}) == 3
+    print("  network.ipconfig, IF_* constants and PPP work")
+
+
+def test_vfs_mount_with_no_arguments_lists_mounts():
+    """vfs.mount() with no arguments lists (fsobj, mount_point) tuples."""
+    import vfs
+    fs = object()
+    before = vfs.mount()
+    assert isinstance(before, list)
+    vfs.mount(fs, "/__test_mount")
+    try:
+        assert (fs, "/__test_mount") in vfs.mount()
+    finally:
+        vfs.umount("/__test_mount")
+    assert (fs, "/__test_mount") not in vfs.mount()
+    try:
+        vfs.mount(fs)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("mount(fsobj) without a mount point must raise")
+    print("  vfs.mount() lists active mounts")
+
+
+def test_sys_implementation_build_follows_board():
+    """sys.implementation._build is the board name mapped from --board."""
+    import sys
+    import runner
+    saved = getattr(sys.implementation, "_build", None)
+    try:
+        for board, expected in (("pico", "RPI_PICO"), ("pico-w", "RPI_PICO_W"),
+                                ("pico2w", "RPI_PICO2_W"), ("esp32", "ESP32_GENERIC"),
+                                ("My-Board", "MY_BOARD")):
+            runner.set_implementation_build(board)
+            assert sys.implementation._build == expected, \
+                "{} -> {}".format(board, sys.implementation._build)
+        assert sys.implementation._build.split("-")[0] == "MY_BOARD"
+    finally:
+        if saved is not None:
+            sys.implementation._build = saved
+    print("  sys.implementation._build maps boards")
+
+
+def test_rp2_dma_timer():
+    """rp2.DMATimer allocates 4 timers and derives freq from ratio or freq."""
+    import machine
+    import rp2
+    sys_hz = machine.freq()
+    t = rp2.DMATimer(ratio=(1, 4))
+    try:
+        assert t.ratio == (1, 4) and t.freq == sys_hz // 4
+        by_freq = rp2.DMATimer(freq=sys_hz // 2, ratio=(1, 8))
+        assert by_freq.ratio == (1, 8), "ratio wins over freq"
+        near = rp2.DMATimer(freq=1_000_000)
+        assert abs(near.freq - 1_000_000) < 100, near.freq
+        assert int(near) != int(t)
+        extra = rp2.DMATimer(freq=2_000_000)
+        try:
+            rp2.DMATimer(freq=3_000_000)
+        except OSError:
+            pass
+        else:
+            raise AssertionError("a fifth timer must not be available")
+        extra.close()
+        by_freq.close()
+        near.close()
+        rp2.DMATimer(freq=3_000_000).close()  # freed slot is reusable
+    finally:
+        t.close()
+    try:
+        rp2.DMATimer()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("freq or ratio is required")
+    print("  rp2.DMATimer allocation and rates work")
+
+
+# =============================================================================
+# runner.py PROCESS-LEVEL TESTS
+# =============================================================================
+
+_RUNNER_PATH = os.path.join(
+    _workspace_root, ".extension", "emulator", "mock", "runner.py"
+)
+
+
+def _run_emulator(source, extra_env=None):
+    """Run ``source`` through runner.py in a fresh process.
+
+    Args:
+        source (str): MicroPython source to execute.
+        extra_env (dict | None): Environment overrides for the child process.
+
+    Returns:
+        list[dict]: Every ``__EMU__`` event the runner wrote to stdout, in order.
+    """
+    import json
+    import subprocess
+    import tempfile
+
+    env = dict(os.environ)
+    env.pop("MOCK_BOARD", None)
+    env.update(extra_env or {})
+    with tempfile.TemporaryDirectory() as tmp:
+        script = os.path.join(tmp, "probe.py")
+        with open(script, "w") as handle:
+            handle.write(source)
+        proc = subprocess.run(
+            [sys.executable, _RUNNER_PATH, script],
+            capture_output=True, text=True, env=env, timeout=60,
+        )
+    assert proc.returncode == 0, "runner exited {}: {}".format(
+        proc.returncode, proc.stderr
+    )
+    prefix = "__EMU__"
+    return [
+        json.loads(line[len(prefix):])
+        for line in proc.stdout.splitlines()
+        if line.startswith(prefix)
+    ]
+
+
+def test_runner_emits_each_event_once():
+    """Each hardware event should reach stdout exactly once.
+
+    Regression: runner.py registered its stdout-printing ``emit`` as a state
+    reporter while ``state._emit`` also printed, duplicating every event.
+    """
+    events = _run_emulator(
+        "from machine import Pin\np = Pin(25, Pin.OUT)\np.value(1)\n"
+    )
+    types = [e["type"] for e in events]
+    assert types.count("reset") == 1, "reset emitted {}x: {}".format(
+        types.count("reset"), types
+    )
+    registers = [e for e in events if e["type"] == "pin_register"]
+    updates = [e for e in events if e["type"] == "pin_update"]
+    assert len(registers) == 1, "pin_register emitted {}x".format(len(registers))
+    assert len(updates) == 1, "pin_update emitted {}x".format(len(updates))
+    assert updates[0]["value"] == 1
+    assert types[-1] == "complete", "last event was {}".format(types[-1])
+    print("  every event emitted exactly once: {}".format(types))
+
+
+def test_runner_board_from_mock_board_env():
+    """The start event should report MOCK_BOARD, defaulting to 'pico'."""
+    start = [e for e in _run_emulator("pass\n") if e["type"] == "start"]
+    assert start and start[0]["board"] == "pico", start
+
+    env = {"MOCK_BOARD": "raspberry-pi-pico"}
+    start = [e for e in _run_emulator("pass\n", env) if e["type"] == "start"]
+    assert start and start[0]["board"] == "raspberry-pi-pico", start
+    print("  start.board honours MOCK_BOARD")
+
+
+# =============================================================================
 # RUN ALL TESTS
 # =============================================================================
 
@@ -2537,18 +2847,15 @@ if __name__ == "__main__":
     # logging module
     run_test("logging.open_log_file", test_open_log_file)
     run_test("logging.log_exception", test_log_exception)
-    run_test("logging.open_log_file (rotate)", test_open_log_file_rotates_at_threshold)
-    run_test("logging.open_log_file (append)", test_open_log_file_append_below_threshold)
+    run_test("logging.open_log_file (keeps crash)", test_open_log_file_preserves_existing_crash)
+    run_test("logging.open_log_file (reusable)", test_open_log_file_empty_log_is_reusable)
     run_test("logging.log_exception (no callback)", test_log_exception_uses_location_callback_when_no_override)
     run_test("logging.log_exception (no localtime)", test_log_exception_unknown_time_when_no_localtime)
 
     # handler module
     run_test("handler.handle_exception", test_handle_exception_no_crash)
     run_test("handler.handle_exception (SyntaxError)", test_handle_exception_syntax_error)
-    run_test("handler._reconcile_location (parsed)", test_handler_reconcile_location_prefers_parsed_when_args_missing)
-    run_test("handler._reconcile_location (launcher)", test_handler_reconcile_location_ignores_launcher_frame)
-    run_test("handler._reconcile_location (syntax)", test_handler_reconcile_location_syntax_error_prefers_parsed)
-    run_test("handler._format_timestamp (no localtime)", test_handler_format_timestamp_without_localtime)
+    run_test("logging.format_timestamp (no localtime)", test_logging_format_timestamp_without_localtime)
     run_test("handler.handle_exception (import lists files)", test_handle_exception_import_error_lists_files)
     run_test("handler.handle_exception (writes log)", test_handle_exception_writes_log_entry)
 
@@ -2635,6 +2942,23 @@ if __name__ == "__main__":
     run_test("network.WLAN.ipconfig", test_network_wlan_ipconfig_round_trip)
     run_test("network.WLAN.config", test_network_wlan_config_round_trip)
     run_test("utime.strftime", test_utime_strftime_formats_tuple)
+
+    # MicroPython v1.24 - v1.29 additions
+    run_test("Timer ctor kwargs + hard", test_timer_constructor_kwargs_and_hard)
+    run_test("UART.irq", test_uart_irq_rx_txidle_and_break)
+    run_test("I2C/SPI/WDT signatures", test_i2c_spi_wdt_signature_updates)
+    run_test("I2CTarget (mem mode)", test_i2c_target_mem_mode)
+    run_test("I2CTarget (stream + validation)", test_i2c_target_stream_mode_and_validation)
+    run_test("Counter and Encoder", test_counter_and_encoder)
+    run_test("machine.mem_backup", test_mem_backup)
+    run_test("network.ipconfig + PPP", test_network_ipconfig_ppp_and_constants)
+    run_test("vfs.mount() listing", test_vfs_mount_with_no_arguments_lists_mounts)
+    run_test("sys.implementation._build", test_sys_implementation_build_follows_board)
+    run_test("rp2.DMATimer", test_rp2_dma_timer)
+
+    # runner.py process-level behaviour
+    run_test("runner emits each event once", test_runner_emits_each_event_once)
+    run_test("runner board from MOCK_BOARD", test_runner_board_from_mock_board_env)
 
     # meta: docstring coverage across the whole project
     run_test(

@@ -17,4 +17,13 @@ python_compiler = _platform.python_compiler
 libc_ver = _platform.libc_ver
 
 
-__all__ = ["platform", "python_compiler", "libc_ver"]
+def processor() -> str:
+    """Return a detailed processor name, or ``""`` when none is known.
+
+    The docs say MicroPython only reports a name on RISC-V targets, so the
+    emulator (which models no processor) returns the empty string.
+    """
+    return ""
+
+
+__all__ = ["platform", "python_compiler", "libc_ver", "processor"]
