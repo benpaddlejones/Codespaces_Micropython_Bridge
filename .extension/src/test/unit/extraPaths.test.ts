@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { isExtensionMockPath, mergeExtraPaths } from "../../emulator/extraPaths";
 
 const EXT_ROOT = "/home/node/.vscode-remote/extensions";
-const current = `${EXT_ROOT}/benpaddlejones.pico-bridge-2.3.46/emulator/mock`;
+const current = `${EXT_ROOT}/benpaddlejones.pico-bridge-2.3.47/emulator/mock`;
 const CURRENT_PATHS = [`${current}/typings`, `${current}/micropython`];
 
 test("matches real publisher-prefixed install folders", () => {

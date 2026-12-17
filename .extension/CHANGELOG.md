@@ -4,7 +4,7 @@ All notable changes to the Pi Pico to Codespaces Bridge extension.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning: [SemVer](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.3.47] - 2026-12-17
 
 - **Changed**: Web bridge uploads use MicroPython's **raw-paste mode** (1.14+) when the board has it: the board grants a window of bytes and asks for more, so a USB-serial buffer can't be overrun. Older firmware falls back to paced 256-byte chunks.
 - **Fixed**: Web bridge raw-REPL jobs (sync, upload, I2C scan, RTC update) now run one at a time. Overlapping jobs could interleave their bytes on the wire.

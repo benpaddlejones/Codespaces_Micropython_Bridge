@@ -8,7 +8,7 @@
 /**
  * Matches the mock typings/micropython folders inside an installed copy of
  * this extension. VS Code names install folders `<publisher>.<name>-<version>`
- * (e.g. `benpaddlejones.pico-bridge-2.3.46`), so the segment may have any
+ * (e.g. `benpaddlejones.pico-bridge-2.3.47`), so the segment may have any
  * prefix before `pico-bridge-`.
  */
 const STALE_PATH_PATTERN =
