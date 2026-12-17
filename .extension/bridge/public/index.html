@@ -34,6 +34,12 @@
         <div class="toolbar">
           <button id="connectBtn">Connect Pico</button>
           <button id="disconnectBtn" disabled>Disconnect</button>
+          <label
+            class="checkbox-label"
+            title="List every serial port, not just known boards (Pico, ESP32, Arduino, Adafruit, micro:bit)"
+          >
+            <input type="checkbox" id="allPortsCheck" /> All ports
+          </label>
           <div class="separator"></div>
           <select id="baudRate" aria-label="Baud rate">
             <option value="300">300</option>

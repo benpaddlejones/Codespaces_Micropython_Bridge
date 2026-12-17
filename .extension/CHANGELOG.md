@@ -6,6 +6,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning: [S
 
 ## [Unreleased]
 
+- **Changed**: Web bridge uploads use MicroPython's **raw-paste mode** (1.14+) when the board has it: the board grants a window of bytes and asks for more, so a USB-serial buffer can't be overrun. Older firmware falls back to paced 256-byte chunks.
+- **Fixed**: Web bridge raw-REPL jobs (sync, upload, I2C scan, RTC update) now run one at a time. Overlapping jobs could interleave their bytes on the wire.
+- **Changed**: Web bridge raw-REPL waits wake as soon as the awaited text arrives instead of polling every 20 ms.
+- **Fixed**: Entering raw REPL is retried up to 4 times, re-sending Ctrl-C each time, so a program with a bare `except:` can still be stopped. If the board never answers, the bridge reports why instead of sending code blind.
+- **Fixed**: Keys typed in the web terminal during an upload or sync no longer go into the code being sent (Ctrl-C still stops it). Data from mpremote waits until the job finishes.
+- **Changed**: The web bridge reads serial bytes directly instead of through `pipeTo()` text pipelines, which removes the stream locks that could stop the port from closing. Recoverable read errors (framing, break) no longer drop the connection.
+- **Changed**: **Connect Pico** lists only known boards (Raspberry Pi, Espressif, Silicon Labs, WCH, Arduino, Adafruit, micro:bit). Tick **All ports** to see every serial port.
+- **Fixed**: DTR is set and RTS cleared after opening the port. Some ESP32 dev kits reset or wait without this.
+- **Added**: After **Hard Reset**, the web bridge reconnects to the board automatically when it comes back on USB.
+- **Changed**: Browsers without Web Serial get a clear message in the terminal (naming iPad/iPhone when on one) instead of an `alert()`.
+- **Fixed**: Stop, Soft Reset, Hard Reset and Bootloader send two Ctrl-Cs and wait for any running job, so they work when a program is running. Hard reset and bootloader are typed at the friendly prompt.
+- **Added**: **Bootloader** uses the 1200 baud touch when the board isn't running MicroPython (a C/C++ or Arduino program, CircuitPython), so it can still reach UF2 mode.
+
 - **Fixed**: The emulator printed every hardware event twice (`runner.py` registered a stdout reporter on top of `state._emit`'s own print), doubling webview traffic.
 - **Fixed**: Stale `python.analysis.extraPaths` entries from old extension versions are now actually removed — the cleanup pattern never matched VS Code's `<publisher>.pico-bridge-<version>` install folders.
 - **Fixed**: The bridge server no longer kills unrelated processes on its port. It only targets processes *listening* on the port whose command line is the bridge's `server.js`, and falls back to another port when something else holds it.

@@ -3,6 +3,7 @@
  * Handles WebSocket communication with the server.
  */
 
+import { isRawBusy, whenRawIdle } from "../serial/rawRepl.js";
 import * as store from "../state/store.js";
 import { setStatus, termWrite } from "../terminal/output.js";
 import { loadWorkspaceFiles } from "../tools/fileManager.js";
@@ -60,6 +61,9 @@ export function initSocket() {
 
   // Serial data from server (from mpremote/tools)
   socket.on("serial-data", async (data) => {
+    // Hold server data (mpremote via the PTY) until any raw-REPL job in the
+    // browser finishes, so the two never interleave on the wire.
+    if (isRawBusy()) await whenRawIdle();
     const writer = store.getWriter();
     if (writer) {
       try {

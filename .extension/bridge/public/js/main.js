@@ -294,7 +294,8 @@ function initDeviceFilesSidePanel() {
 function setupConnectionListeners() {
   addListener("connectBtn", "click", async () => {
     const baudRate = parseInt(getValue("baudRate") || "115200");
-    await connect(baudRate);
+    const everyPort = Boolean(getById("allPortsCheck")?.checked);
+    await connect(baudRate, { everyPort });
   });
 
   addListener("disconnectBtn", "click", async () => {

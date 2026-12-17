@@ -254,6 +254,49 @@ export function stopCaptureAndGet() {
   return out;
 }
 
+// --- Serial text listeners -----------------------------------------------
+// Called after each decoded chunk has been handled (captured, shown), so a
+// raw-REPL wait can wake the moment its marker arrives instead of polling.
+const _textListeners = new Set();
+/**
+ * @param {(text: string) => void} fn
+ * @returns {() => void} Unsubscribe.
+ */
+export function onSerialText(fn) {
+  _textListeners.add(fn);
+  return () => _textListeners.delete(fn);
+}
+export function emitSerialText(text) {
+  for (const fn of [..._textListeners]) fn(text);
+}
+
+// --- Text sink -----------------------------------------------------------
+// The connection registers how incoming text is handled (detection,
+// capture, terminal, socket). The raw-REPL code uses it to hand back bytes
+// it collected in binary form, as if they had just arrived.
+let _textSink = null;
+export function registerTextSink(fn) {
+  _textSink = fn;
+}
+export function pushSerialText(text) {
+  if (_textSink) _textSink(text);
+  else {
+    appendCapture(text);
+    emitSerialText(text);
+  }
+}
+
+// --- Byte tap ------------------------------------------------------------
+// While set, incoming bytes go here undecoded (raw-paste negotiation sends
+// binary window sizes that a text decoder would mangle).
+let _byteTap = null;
+export function setByteTap(fn) {
+  _byteTap = fn;
+}
+export function getByteTap() {
+  return _byteTap;
+}
+
 export function setShowTimestamp(show) {
   state.ui.showTimestamp = show;
 }
